@@ -2,7 +2,7 @@
   "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "high",
   "defaultProvider": "anthropic",
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.6.1",
   "theme": "light/dark",
   "packages": [
     "npm:pi-mcp-adapter",
@@ -24,7 +24,6 @@
   },
   "hideThinkingBlock": false,
   "followUpMode": "all",
-  "showCacheMissNotices": true,
   "tuiMode": "fullscreen",
   "enabledModels": [
     "openai/gpt-6-astra",
@@ -44,6 +43,13 @@
   "cacheWarming": "idle",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
-    "{\"source\":\"git:github.com/fdietze/pi-claude-auth@main\",\"scope\":\"user\"}": "0.4.0"
+    "{\"source\":\"git:github.com/fdietze/pi-claude-auth@main\",\"scope\":\"user\"}": "0.4.0",
+    "{\"source\":\"~/.pi/agent/packages/pi-codex-image-gen\",\"scope\":\"user\"}": "0.3.3"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
   }
 }
