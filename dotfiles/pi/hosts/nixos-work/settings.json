@@ -7,7 +7,7 @@
   "packages": [
     "npm:pi-mcp-adapter",
     "npm:@juicesharp/rpiv-web-tools",
-    "git:github.com/futile/pi-statusline@cafd1e2f067b0372acf595d476c93878d5a276d9",
+    "git:github.com/futile/pi-statusline@0d8add9cc8fb34540fd1b49c407ad03d50f12ef0",
     "git:github.com/DietrichGebert/ponytail",
     "git:github.com/fdietze/pi-session-name",
     "git:github.com/fdietze/pi-question",
