@@ -255,6 +255,7 @@ in
           soundcraft
           deckcraft
           pdfcraft
+          photocraft
         ])
       ++
         # packages from master
