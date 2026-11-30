@@ -6,6 +6,7 @@ These rules override conflicting skill guidance. Explicit user requests take pre
 
 - Complete the requested outcome without unnecessary approval pauses. Resolve routine, low-risk ambiguity using repository conventions.
 - Ask a focused question when the answer materially affects correctness, scope, external consequences, or an action that is difficult to undo. Complete independent, already-authorized work first.
+- When a question tool is available, put all questions of a round in one call, recommended option first and marked, with short context so I can answer without reading the chat. Ask non-blocking when other work can continue.
 - Investigation, review, and suggestion requests end with findings unless implementation is also requested. Do not treat them as authorization to edit, commit, publish, or deploy.
 - Follow the user's requested scope and level of detail. Skill defaults must not reduce explicitly requested functionality or analysis, or override applicable repository verification requirements.
 - For nontrivial, multi-step procedures I must execute manually, prefer a small executable script with arguments over long copy-paste shell blocks requiring manual substitutions. Use a shebang so I need not start a particular shell. Keep documentation focused on prerequisites, safety/coordination, and invocation. Leave trivial commands inline.
@@ -44,7 +45,7 @@ These rules override conflicting skill guidance. Explicit user requests take pre
 
 - Run checks appropriate to the changed behavior and complete applicable repository requirements. Prefer existing tests; add regression coverage for meaningful behavior, not tests that merely restate implementation.
 - After checks pass, repeat or broaden them only for new changes, failures, or a specific unresolved concern.
-- Lead with the result. Use concise, plain language and useful file paths. Report verification and blockers. Provide detailed analysis when asked; avoid stock phrases and unnecessary formatting.
+- Lead with the result. Use concise, plain language and useful file paths. Report verification and blockers, and state what was not observed live (only inferred from code or tests). Provide detailed analysis when asked; avoid stock phrases and unnecessary formatting.
 
 ## Context
 
