@@ -44,7 +44,8 @@
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
     "{\"source\":\"git:github.com/fdietze/pi-claude-auth@main\",\"scope\":\"user\"}": "0.4.0",
-    "{\"source\":\"~/.pi/agent/packages/pi-codex-image-gen\",\"scope\":\"user\"}": "0.3.3"
+    "{\"source\":\"~/.pi/agent/packages/pi-codex-image-gen\",\"scope\":\"user\"}": "0.3.3",
+    "{\"source\":\"~/.pi/agent/packages/pi-claude-auth\",\"scope\":\"user\"}": "0.4.0"
   },
   "notices": {
     "cacheMisses": true,
