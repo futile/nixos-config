@@ -1,3 +1,8 @@
+# nix-direnv 3.2.0 touches the watched flake-profile-*.rc on every cached load,
+# so shells in the same dir reload each other (nix-community/nix-direnv#786).
+# Upstream master drops the refresh; remove this once a release > 3.2.0 lands.
+_nix_refresh_gcroots() { :; }
+
 layout_poetry() {
 	# adapted from https://github.com/direnv/direnv/issues/592#issuecomment-1849743637
 
