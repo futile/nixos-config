@@ -1,0 +1,66 @@
+diff --git a/src/index.ts b/src/index.ts
+index aa02662..f2d9386 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -72,12 +72,31 @@ function toOAuthCreds(creds: ClaudeCredentials): OAuthCreds {
+  * pi's built-in Anthropic provider supplies the remaining Claude Code fidelity
+  * (identity prompt, beta flags, tool naming) for OAuth tokens.
+  */
++/**
++ * Local patch (~/nixos/patches/pi-claude-auth-billing-shim-opt-in.patch):
++ * the billing shim (user-agent override, billing header, system prompt
++ * relocation) is off unless PI_CLAUDE_AUTH_BILLING_SHIM=1.
++ *
++ * Probed 2026-12 with a Max OAuth token on Haiku, Sonnet 5.5 and Opus 5.5:
++ * pi's built-in request shape (bare `claude-cli/<ver>` user-agent, no billing
++ * block, pi's system prompt in `system`) and the shimmed shape both returned
++ * 200 with `anthropic-ratelimit-unified-representative-claim: five_hour`, i.e.
++ * both bill against the plan (extra usage is disabled for the org, so an
++ * extra-usage classification would have been rejected). The shim is therefore
++ * redundant for now. Set the variable again if Anthropic resumes enforcing it
++ * (symptom: 400 "out of extra usage" or overage-billed requests).
++ */
++const BILLING_SHIM = process.env.PI_CLAUDE_AUTH_BILLING_SHIM === "1"
++
+ const extension = async (pi: ExtensionAPI): Promise<void> => {
+     initLogger()
+ 
+     // Started first so the ~0.5s CLI start overlaps the credential reads and
+     // seeding below; awaited only where the version is needed. Never rejects.
+-    const installedVersion = readClaudeCliVersion()
++    // The version only feeds the billing shim, so skip the CLI start without it.
++    const installedVersion = BILLING_SHIM
++        ? readClaudeCliVersion()
++        : Promise.resolve(null)
+ 
+     let accounts: ClaudeAccount[] = []
+     try {
+@@ -206,11 +225,14 @@ const extension = async (pi: ExtensionAPI): Promise<void> => {
+     // `claude-cli/<version>`, which Anthropic's plan-billing validation does
+     // not accept — without this the request bills against extra usage instead
+     // of the subscription plan.
++    // Without the shim, pi's own user-agent stays (see BILLING_SHIM).
+     setInstalledCliVersion(await installedVersion)
+-    pi.registerProvider(PROVIDER_ID, {
+-        oauth,
+-        headers: { "user-agent": buildUserAgent() },
+-    })
++    pi.registerProvider(
++        PROVIDER_ID,
++        BILLING_SHIM
++            ? { oauth, headers: { "user-agent": buildUserAgent() } }
++            : { oauth },
++    )
+ 
+     // Tell the user once per session when this process already learned that
+     // the Claude Code login is dead. The check is in memory plus at most a
+@@ -224,7 +246,9 @@ const extension = async (pi: ExtensionAPI): Promise<void> => {
+     // Claude Pro/Max subscription rather than pay-as-you-go API credits.
+     // pi's built-in Anthropic provider supplies the identity, betas, and
+     // user-agent for OAuth tokens but not this header.
++    // Disabled without PI_CLAUDE_AUTH_BILLING_SHIM=1; see BILLING_SHIM.
+     pi.on("before_provider_request", (event) => {
++        if (!BILLING_SHIM) return undefined
+         try {
+             const updated = injectBillingHeader(event.payload)
+             if (updated) {

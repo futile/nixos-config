@@ -92,6 +92,11 @@
       flake = false;
     };
 
+    pi-claude-auth = {
+      url = "git+https://github.com/fdietze/pi-claude-auth?rev=941e6d54ab06fe204dd2a702e902965f9e649358";
+      flake = false;
+    };
+
     codebase-memory-mcp = {
       # Temporary mimalloc startup fix; upstream: github:DeusData/codebase-memory-mcp
       url = "github:futile/codebase-memory-mcp/be9fcc827eacca13eb589b690008df5a33c38dcc";

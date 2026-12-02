@@ -84,9 +84,9 @@
       "outputs": null,
       "priority": 5,
       "storePaths": [
-        "/nix/store/xc76ixs45mbg7a13hl7cm7dp2ihkv9h0-context-efficiency-metrics-0.2.0"
+        "/nix/store/m0scqdqvnywjk4ils1km0qnlwpa71n57-context-efficiency-metrics-0.2.0"
       ],
-      "url": "github:fdietze/context-efficiency-metrics/59d1a458bbcd4d395b5133bfce41ae6117dd7995?narHash=sha256-w2mKMh/8sFEpzk1CmSzQ4H4oH/rz3uOhI4rlyvQ4J54%3D"
+      "url": "github:fdietze/context-efficiency-metrics/9047fc32b104db9a62f6cb6f8a4e510898539c20?narHash=sha256-L1%2BiuRYyneKv3%2BMGLfn7Dxe8m3sQY6DKvs9J3k63Uv4%3D"
     },
     "gh": {
       "active": true,

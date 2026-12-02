@@ -347,6 +347,23 @@
         "type": "github"
       }
     },
+    "pi-claude-auth": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794427042,
+        "narHash": "sha256-N1O+dTBsQNmL6x1ZNwguoXWyQX9G25LcyhGQ+pWXr4E=",
+        "ref": "refs/heads/main",
+        "rev": "941e6d54ab06fe204dd2a702e902965f9e649358",
+        "revCount": 64,
+        "type": "git",
+        "url": "https://github.com/fdietze/pi-claude-auth"
+      },
+      "original": {
+        "rev": "941e6d54ab06fe204dd2a702e902965f9e649358",
+        "type": "git",
+        "url": "https://github.com/fdietze/pi-claude-auth"
+      }
+    },
     "pi-infinite-context": {
       "flake": false,
       "locked": {
@@ -480,6 +497,7 @@
         "noctalia": "noctalia",
         "pi-actor-subagents": "pi-actor-subagents",
         "pi-bash-async": "pi-bash-async",
+        "pi-claude-auth": "pi-claude-auth",
         "pi-infinite-context": "pi-infinite-context",
         "serena": "serena",
         "wezterm-embark": "wezterm-embark"

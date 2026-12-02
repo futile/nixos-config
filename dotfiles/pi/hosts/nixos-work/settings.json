@@ -11,9 +11,9 @@
     "git:github.com/DietrichGebert/ponytail",
     "git:github.com/fdietze/pi-session-name",
     "git:github.com/fdietze/pi-question",
-    "git:github.com/fdietze/pi-claude-auth@main",
     "git:github.com/fdietze/pi-peer-messages",
-    "~/.pi/agent/packages/pi-codex-image-gen"
+    "~/.pi/agent/packages/pi-codex-image-gen",
+    "~/.pi/agent/packages/pi-claude-auth"
   ],
   "defaultTools": [
     "+send_peer_message"

@@ -25,6 +25,14 @@ let
     # bash-async jobs signal: swarm-line total, kill report, terminal progress while jobs run.
     patch -d "$out" -p1 --fuzz=0 --no-backup-if-mismatch < ${../patches/pi-actor-subagents-background-jobs.patch}
   '';
+  # Billing shim off unless PI_CLAUDE_AUTH_BILLING_SHIM=1 (redundant as of 2026-12, see patch).
+  patchedClaudeAuth = pkgs.runCommand "pi-claude-auth" { } ''
+    mkdir -p "$out"
+    cp -R "${flake-inputs.pi-claude-auth}/." "$out/"
+    chmod -R u+w "$out"
+
+    patch -d "$out" -p1 --fuzz=0 --no-backup-if-mismatch < ${../patches/pi-claude-auth-billing-shim-opt-in.patch}
+  '';
   # npm build output (English UI since 0.3.3).
   codexImageGen = pkgs.runCommand "pi-codex-image-gen" { } ''
     mkdir -p "$out"
@@ -86,6 +94,7 @@ in
       };
       # Loaded as a local package from settings.json (its manifest also declares skills).
       ".pi/agent/packages/pi-codex-image-gen".source = codexImageGen;
+      ".pi/agent/packages/pi-claude-auth".source = patchedClaudeAuth;
       ".pi/agent/extensions/actor-subagents".source =
         "${patchedActorSubagents}/extensions/actor-subagents";
       ".pi/agent/actor-subagents/settings.json".text = builtins.toJSON {
@@ -100,6 +109,9 @@ in
           "${config.home.homeDirectory}/.pi/agent/extensions/codex-fast"
           "${config.home.homeDirectory}/.pi/agent/extensions/bash-async"
           "${config.home.homeDirectory}/.pi/agent/packages/pi-codex-image-gen"
+          # Children share one ModelRuntime without the main session's extensions; without this
+          # their OAuth refresh falls back to pi's built-in one with the empty seeded refresh token (400).
+          "${config.home.homeDirectory}/.pi/agent/packages/pi-claude-auth"
         ];
         # Children's other statuses (mcp, ponytail, ...) are noise in the roster.
         childExtensionStatusKeys = [ "bash-async" ];
