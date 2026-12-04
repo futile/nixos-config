@@ -360,6 +360,26 @@ job on the fork, not before asked); GCC `-flto` through bald (LLD mode likely dr
   Cargo profiles).
 - **Upstream interest** in a flake (and in the D3 change) is unknown.
 
+## bald's relink cache under cargo >= 1.100 (finding, 2026-12-04)
+
+- Cargo >= 1.100 always uses the new build-dir layout. Before each rustc run of a unit, it
+  calls `remove_dir_all` on the unit's `build/<pkg>/<hash>/out/` (cargo `111443f3d`,
+  `src/compiler/mod.rs:410-416`, "to avoid overwriting a file that is hardlinked outside of
+  build-dir"). The only opt-out is `__CARGO_TEMPORARY_BUILD_DIR_NEW_LAYOUT_OPT_OUT=1`.
+- bald's default cache is `<output>.bald-cache*` beside the output, so cargo deletes it before
+  every link. In pale-darks every dev link was full (`--stats`: `CacheUnavailable`).
+- `--cache=/elsewhere` keeps the cache, but the relink still declines (`OutputChanged`).
+  bald's kept output copy (`<cache>.output`, made in the forked teardown and used to restore
+  the output rustc/cargo deleted) never appeared, so restoring fails. Not root-caused. One
+  suspect is cargo's uplift hard link changing the output's ctime during the copy. ZFS 2.4.4
+  block cloning is active.
+- The cache upkeep cost more than it saved. Cargo totals for a client relink (6 runs): wild
+  4.1-4.7 s, ld.bald with cache 7.5-15 s, ld.bald with `BALD_CACHE=0` 3.2-4.4 s. strace showed
+  cargo's uplift `linkat` blocking 13 s behind bald's teardown.
+- pale-darks sets `BALD_CACHE = "0"` in its devShell for now. Upstream issue candidate (ask
+  first): keep the cache, and the kept output, outside cargo's wiped `out/`, e.g. per-output
+  entries under a cache directory.
+
 ## kache in Nix sandboxes (findings, deferred)
 
 From kache's docs and source (`kunobi-ninja/kache` `4c17e21`, 2026-12-04):
