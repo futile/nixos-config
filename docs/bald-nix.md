@@ -380,7 +380,7 @@ job on the fork, not before asked); GCC `-flto` through bald (LLD mode likely dr
   `no_mangle` static added per build, no RUSTC_WRAPPER): relinks are flaky in both layouts.
   Accepted relinks: 3/12 with the new layout, 4/12 with the opt-out. Declines are
   `OutputChanged`, and rustc deletes the output before every link. So the cargo wipe is not
-  the only cause. Issue draft: `/tmp/bald-cargo-repro/ISSUE.md` (user reviews before posting;
+  the only cause. Posted as https://github.com/kevinheavey/bald/issues/3 after user review (draft `/tmp/bald-cargo-repro/ISSUE.md`;
   upstream has no CONTRIBUTING or LLM policy, and the draft discloses AI help).
 - User decision: switch pale-darks' dev linker to bald anyway (with `BALD_CACHE = "0"`).
 - pale-darks sets `BALD_CACHE = "0"` in its devShell for now. Upstream issue candidate (ask
