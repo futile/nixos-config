@@ -1,11 +1,13 @@
 # bald on Nix: plan and design
 
 Status (2026-12-04, evening): phases 1-5 done. futile/bald branches `llvm-plugin-env` (ed7992a17,
-D3 + c71b48aa0) and `nix-flake` (697ef23d3, rebased on upstream f1d934094) are pushed and
+D3 + c71b48aa0) and `nix-flake` (4694e44b3, rebased on upstream f1d934094) are pushed and
 reviewed by Opus and Fable, with fixes applied. pale-darks links dev builds with bald
-(0c33e70ad, `BALD_CACHE=0`; beads pdo-ipoq, pdo-sn5y). Upstream issue
-kevinheavey/bald#3 is filed; the upstream PRs (D3 first, then the flake) are not opened yet
-and need the user's go-ahead. The plan below (originally reviewed by a Claude Fable 5.2
+(0c33e70ad, lock bumped in 94e2180e8, `BALD_CACHE=0`; beads pdo-ipoq, pdo-sn5y). Upstream:
+issue kevinheavey/bald#3 (relink cache), PR kevinheavey/bald#4 (`BALD_LLVM_PLUGIN`) and
+draft PR kevinheavey/bald#5 (flake + README "Nix" install entry and "Using Bald with
+Nix" section; depends on #4, rebase onto main once #4 merges).
+The plan below (originally reviewed by a Claude Fable 5.2
 subagent) is kept for reference. Covers three repos:
 
 - `~/gits/bald`: fork [futile/bald](https://github.com/futile/bald) of
