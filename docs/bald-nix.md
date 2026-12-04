@@ -1,26 +1,28 @@
 # bald on Nix: plan and design
 
-Status: plan, nothing implemented yet (2026-12-04). Reviewed the same day by a Claude Fable 5.2
+Status: plan, nothing implemented yet (2026-12-04; D4/D5 added later that day). Reviewed the same day by a Claude Fable 5.2
 subagent against the sources; its findings are integrated. Covers three repos:
 
 - `~/gits/bald`: fork [futile/bald](https://github.com/futile/bald) of
   [kevinheavey/bald](https://github.com/kevinheavey/bald); remote `fork`, upstream stays `origin`.
-- `~/gits/pale-darks-online`: the consumer; linker-plugin LTO and incremental dev links.
+- `~/gits/pale-darks-online`: the consumer; incremental dev links now, linker-plugin LTO later (D4).
 - `~/nixos`: sandbox compiler caching for the bald build, optional profile install.
 
 ## Goals
 
 1. A Nix package of bald with LTO support, usable as a linker from pale-darks' devShell and
    installable into a profile.
-2. Linker-plugin LTO (`-Clinker-plugin-lto`) in pale-darks, with every LLVM in the chain matching
-   the pinned nightly's LLVM, and a check that keeps them in sync.
+2. Linker-plugin LTO supported and tested by the bald package itself: ELF through the LLVM gold
+   plugin (D3), Mach-O/PE/Wasm through bald's LLVM helper. Using it from pale-darks
+   (`-Clinker-plugin-lto`, LLVM sync with the nightly) comes later (D4).
 3. bald as pale-darks' dev-profile linker (replacing wild) for incremental relinks.
 4. A `flake.nix` contributed upstream to bald first; a nixpkgs package (`bald-unwrapped`, wrapped
    `bald`, `useBaldLinker`) possibly later, reusing the same `package.nix`.
 5. A devShell for bald, mainly as a stepping stone for agents iterating on the package.
 6. Compile bald's ~1.2k crates as rarely as possible.
 
-Non-goals for now: Darwin, the full bald test suite under Nix (it assumes Ubuntu: apt cross
+Non-goals for now: building or testing on Darwin (`aarch64-darwin` is exposed but only
+evaluated, D5), CI changes in the fork, GCC `-flto` through bald, the full bald test suite under Nix (it assumes Ubuntu: apt cross
 compilers, qemu, wine32, i386 multilib, `/usr/lib/llvm-22`, binutils 2.44), bald for pale-darks'
 Windows (cargo-xwin) and Wasm (SpacetimeDB module) links, a nixpkgs PR, a binary cache.
 
@@ -125,12 +127,13 @@ through `bald-env` so `scripts/check-env-reads.py` passes), in its own commit so
 upstream separately from the flake.
 
 Inputs: `nixpkgs` (nixpkgs-unstable), `rust-overlay` (devShell only). No flake-utils; a small
-`forAllSystems` over `x86_64-linux` and `aarch64-linux`.
+`forAllSystems` over `x86_64-linux`, `aarch64-linux` and `aarch64-darwin` (D5: Darwin outputs
+are evaluated, never built here; `nix flake check --all-systems` on Linux evaluates them).
 
 `nix/package.nix`, roughly:
 
 ```nix
-{ lib, rustPlatform, makeWrapper, llvmPackages, src, version, cargoLock ? null, withLto ? true }:
+{ lib, stdenv, rustPlatform, makeWrapper, llvmPackages, src, version, cargoLock ? null, withLto ? true }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "bald-unwrapped";
   inherit version src cargoLock;
@@ -143,9 +146,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
   doCheck = false; # suite needs the Ubuntu toolchain set; see flake checks
   postInstall = lib.optionalString withLto ''
-    # prebuilt helper beside the linkers: LTO without a writable cache
+    # prebuilt helper beside the linkers (libbald-lto-23.so / .dylib): LTO without a writable cache
     $out/bin/bald-lto-build --llvm-config "$LLVM_CONFIG" --cxx "$CXX" --install-dir $out/bin
-    # D3: plugin from this package's own LLVM
+  '' + lib.optionalString (withLto && stdenv.hostPlatform.isLinux) ''
+    # D3: ELF gold plugin from this package's own LLVM (Mach-O LTO uses the helper instead)
     wrapProgram $out/bin/bald-elf --set-default BALD_LLVM_PLUGIN \
       ${lib.getLib llvmPackages.llvm}/lib/LLVMgold.so   # same for bald; name TBD
   '';
@@ -153,7 +157,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     inherit llvmPackages;
     llvmMajor = lib.versions.major llvmPackages.llvm.version;
   };
-  meta = { license = lib.licenses.mit; mainProgram = "bald"; platforms = lib.platforms.linux; };
+  meta = { license = lib.licenses.mit; mainProgram = "bald"; platforms = lib.platforms.linux ++ lib.platforms.darwin; };
 })
 ```
 
@@ -177,7 +181,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
 `nix/wrapper.nix` (modelled on nixpkgs `wild`):
 
 - `wrapBintoolsWith { bintools = bald-unwrapped; extraBuildCommands = … }` with
-  `wrap ld.bald ${ldWrapper} ${bald-unwrapped}/bin/bald-elf` (and the target-prefixed name).
+  `wrap ld.bald ${ldWrapper} ${bald-unwrapped}/bin/bald-elf` (and the target-prefixed name);
+  on Darwin `bald-macho` instead of `bald-elf` (D5, unverified: whether bald accepts all
+  flags Darwin's `ld-wrapper` and clang driver add).
   `ldWrapper` is `${path}/pkgs/build-support/bintools-wrapper/ld-wrapper.sh` from the consuming
   nixpkgs.
 - Do not wrap `ld` itself (unlike `wild`): a devShell would otherwise shadow binutils' `ld`.
@@ -209,7 +215,9 @@ devShell:
 - No caching configuration: kache arrives through the user's `RUSTC_WRAPPER`.
 - `.envrc` with `use flake` stays untracked (`.git/info/exclude`, also `/.direnv/`).
 
-Checks (run in the sandbox, `HOME` unusable, so they also cover the prebuilt helper):
+Checks (run in the sandbox, `HOME` unusable, so they also cover the prebuilt helper). Checks 2
+and 3 are the package's proof of LTO support (D4). Linux runs 1-4; Darwin gets 1-3 with Mach-O
+in place of ELF and the helper in place of the gold plugin, evaluated only (D5):
 
 1. C hello world with `clang --ld-path=ld.bald` (wrapped), run it, and check its RUNPATH and
    interpreter point into the store.
@@ -240,16 +248,12 @@ devShell changes:
   glibc that pale-darks' cc-wrapper links against. Not the overlay: that would rebuild bald with
   pale-darks' nixpkgs. Keep `wild` and `mold` for now.
 - pale-darks uses `flake-utils.eachDefaultSystem` (its `.cargo/config.toml` also has a Darwin
-  target), while bald exposes Linux only: guard the bald parts with `isLinux`.
-- clang, lld and llvm can stay at nixpkgs' default (21) per D3: the clang driver plays
-  no part in the plugin choice. Moving all three to `llvmPackages_23` together only becomes
-  necessary for cross-language LTO (C dependencies compiled by clang 23 with `-flto`), a later
-  option.
-- Drift check: rustup's nightly is not visible at eval time, so a `shellHook` (in the spirit of
-  `warnDistPin`) warns when the LLVM major from `rustc -vV` differs from
-  `bald-unwrapped.passthru.llvmMajor`. Bumping the nightly to LLVM 24 then means rebuilding bald
-  against LLVM 24 (a bald input whose default moved, or `bald-unwrapped.override` with
-  `llvmPackages_24` from bald's own nixpkgs, `bald.inputs.nixpkgs`).
+  target): guard the bald parts by availability, `lib.optionals (bald.packages ? ${system})`,
+  not `isLinux`, so `aarch64-darwin` picks bald up too (D5). This does not make the pale-darks
+  shell work on macOS (wild, mold, spacetimedb, tiled are untested there); `[profile.dev]
+  rustflags` apply to every target, and `ld.bald` at least exists on both.
+- clang, lld and llvm stay at nixpkgs' default (21): dev links are not LTO links, and per D3
+  the clang driver plays no part in the plugin choice anyway.
 - A guarded sccache override for the bald build (D2, see `~/nixos` below).
 - `.envrc` runs `use_flake`, so the first shell entry after adding the input, and the first after
   every bald bump, block on a full bald build (cached by sccache, D2).
@@ -260,6 +264,15 @@ Cargo profiles:
   times against wild, and also against the unwrapped `bald-elf`: pale-darks' own flake comment
   puts `ld-wrapper` at about 0.3 s per link, and the shell already sets `LD_LIBRARY_PATH` and gets
   the dynamic linker from cc-wrapper.
+Later (D4), not part of the first pale-darks integration:
+
+- Drift check: rustup's nightly is not visible at eval time, so a `shellHook` (in the spirit of
+  `warnDistPin`) warns when the LLVM major from `rustc -vV` differs from
+  `bald-unwrapped.passthru.llvmMajor`. Bumping the nightly to LLVM 24 then means rebuilding bald
+  against LLVM 24 (a bald input whose default moved, or `bald-unwrapped.override` with
+  `llvmPackages_24` from bald's own nixpkgs, `bald.inputs.nixpkgs`). Only LTO links care.
+- Moving clang, lld and llvm to `llvmPackages_23` together, only for cross-language LTO (C
+  dependencies compiled by clang 23 with `-flto`).
 - A new local-only profile for linker-plugin LTO (name TBD, e.g. `release-lto`), inheriting
   `dist`, with `lto = false` and rustflags `-Clinker-plugin-lto -Clink-arg=--ld-path=ld.bald`
   (`-Clink-arg=-flto` only makes clang add a `-plugin` that LLD mode drops; rustc passes the
@@ -308,13 +321,12 @@ Each phase ends with its checks passing and a commit in the repo it touches.
 2. **Package** (bald fork, `nix-flake` branch). `nix/package.nix`, filtered `src`, flake
    `packages.bald-unwrapped`, the D3 change. Done: `bald --version`, `bald-wasm-lto` and
    `libbald-lto-23.so` in `$out/bin`, no "this bald embeds no LLVM LTO helper" message, closure
-   contains LLVM 23 `lib`.
+   contains LLVM 23 `lib`; `aarch64-darwin` evaluates.
 3. **Wrapper and checks.** `nix/wrapper.nix`, `packages.bald`, `overlays.default`, checks 1-3
-   (4 optional). Done: `nix flake check` passes.
-4. **pale-darks.** Input, wrapped bald, `isLinux` guard, drift check, guarded sccache override,
-   dev-profile switch, LTO profile. Verify:
-   - `--verbose` on a linker-plugin LTO build names the LLVM 23 `LLVMgold.so` from bald's
-     package; the binary runs.
+   (4 optional). Done: `nix flake check` passes and `nix flake check --all-systems` evaluates
+   the Darwin outputs.
+4. **pale-darks.** Input, wrapped bald, availability guard, guarded sccache override,
+   dev-profile switch (no LTO profile or drift check yet, D4). Verify:
    - Dev relinks are incremental (bald `--stats`) and faster than wild; measure wrapped and
      unwrapped.
    - The kache executable-cache interaction above.
@@ -325,8 +337,11 @@ Each phase ends with its checks passing and a commit in the repo it touches.
    input to upstream.
 
 Later: nixpkgs (`pkgs/by-name/ba/bald-unwrapped`, `bald` in `all-packages.nix`, `useBaldLinker`,
-`passthru.tests`, `cargoHash`); bald for pale-darks' Wasm module and Windows cross builds;
-cross-language LTO; a binary cache; Darwin.
+`passthru.tests`, `cargoHash`); pale-darks' LTO profile and drift check (D4); bald for
+pale-darks' Wasm module and Windows cross builds (`bald-pe` as `lld-link` for cargo-xwin);
+cross-language LTO; a binary cache; building/testing Darwin (e.g. a `macos-15` GitHub Actions
+job on the fork, not before asked); GCC `-flto` through bald (LLD mode likely drops gcc's
+`-plugin` too).
 
 ## Risks and things to verify
 
@@ -337,8 +352,10 @@ cross-language LTO; a binary cache; Darwin.
   compiles are cacheable, the final LTO link is not.
 - **Closure size:** LTO support pulls LLVM 23 `lib` into the runtime closure (the price of LTO
   working out of the box). `withLto = false` gives a lean variant.
-- **LLVM drift:** nightly bumps can move to LLVM 24 before nixpkgs or this flake; the sync check
-  only warns.
+- **LLVM drift** (with the later LTO profile): nightly bumps can move to LLVM 24 before nixpkgs
+  or this flake; the sync check only warns.
+- **Darwin is untested** (D5): outputs only evaluate; the first real build on a Mac may fail
+  (helper `.dylib` install names, Darwin `ld-wrapper` flags, `bald-macho` behind clang).
 - **LTO benefit:** linker-plugin LTO may not beat `dist`'s rustc thin LTO for pale-darks (see
   Cargo profiles).
 - **Upstream interest** in a flake (and in the D3 change) is unknown.
@@ -375,10 +392,10 @@ Made:
 - Default `llvmPackages_23`; wrap only ELF names, not `ld`.
 - Filtered `src` via `lib.fileset`.
 - Sandbox caching via the existing sccache setup; kache only interactively for now.
-- Linker-plugin LTO in a new local-only profile; CI `dist` untouched.
+- Linker-plugin LTO (later) in a new local-only profile; CI `dist` untouched.
 - **D1** (user, 2026-12-04): pale-darks' `bald` input keeps bald's own `flake.lock` (no
   `follows`): rarer rebuilds; linker-plugin LTO only matters for release-type builds, not the
-  cranelift dev loop. Per D3 the pins don't meet at runtime; the `shellHook` LLVM check
+  cranelift dev loop. Per D3 the pins don't meet at runtime; the later `shellHook` LLVM check
   covers drift against the nightly.
 - **D2** (user, 2026-12-04): guarded sandbox-sccache override for the bald build in pale-darks'
   flake.
@@ -390,3 +407,8 @@ Made:
   fork carries the patch until upstream takes it. Rejected: a shim directory with a fake
   `bin/clang-23` (depends on internals of the search, fragile) and GNU mode via `ld.bfd` (GNU ld
   semantics for LTO links, more wrapper plumbing).
+- **D4** (user, 2026-12-04): the bald package supports and tests linker-plugin LTO itself;
+  pale-darks gets only the dev linker for now, its LTO profile and LLVM drift check come later
+  if wanted.
+- **D5** (user, 2026-12-04): expose `aarch64-darwin` (no `x86_64-darwin`), evaluated only;
+  no CI changes in the fork for now. pale-darks guards bald by availability, not `isLinux`.
