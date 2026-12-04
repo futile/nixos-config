@@ -376,6 +376,13 @@ job on the fork, not before asked); GCC `-flto` through bald (LLD mode likely dr
 - The cache upkeep cost more than it saved. Cargo totals for a client relink (6 runs): wild
   4.1-4.7 s, ld.bald with cache 7.5-15 s, ld.bald with `BALD_CACHE=0` 3.2-4.4 s. strace showed
   cargo's uplift `linkat` blocking 13 s behind bald's teardown.
+- Minimal repro (`/tmp/bald-cargo-repro/repro.sh`: cargo 1.100.0, a bin using regex, a
+  `no_mangle` static added per build, no RUSTC_WRAPPER): relinks are flaky in both layouts.
+  Accepted relinks: 3/12 with the new layout, 4/12 with the opt-out. Declines are
+  `OutputChanged`, and rustc deletes the output before every link. So the cargo wipe is not
+  the only cause. Issue draft: `/tmp/bald-cargo-repro/ISSUE.md` (user reviews before posting;
+  upstream has no CONTRIBUTING or LLM policy, and the draft discloses AI help).
+- User decision: switch pale-darks' dev linker to bald anyway (with `BALD_CACHE = "0"`).
 - pale-darks sets `BALD_CACHE = "0"` in its devShell for now. Upstream issue candidate (ask
   first): keep the cache, and the kept output, outside cargo's wiped `out/`, e.g. per-output
   entries under a cache directory.
