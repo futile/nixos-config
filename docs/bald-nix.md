@@ -120,7 +120,7 @@ nix/wrapper.nix      wrapped bald: ld-wrapper around the ELF entry points
 README.md            short "Nix" install/usage section
 ```
 
-Plus, with D3 option a, a small source change (an env override for the LLVM gold plugin, read
+Plus, per D3, a small source change (an env override for the LLVM gold plugin, read
 through `bald-env` so `scripts/check-env-reads.py` passes), in its own commit so it can go
 upstream separately from the flake.
 
@@ -145,7 +145,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   postInstall = lib.optionalString withLto ''
     # prebuilt helper beside the linkers: LTO without a writable cache
     $out/bin/bald-lto-build --llvm-config "$LLVM_CONFIG" --cxx "$CXX" --install-dir $out/bin
-    # D3 option a: plugin from this package's own LLVM
+    # D3: plugin from this package's own LLVM
     wrapProgram $out/bin/bald-elf --set-default BALD_LLVM_PLUGIN \
       ${lib.getLib llvmPackages.llvm}/lib/LLVMgold.so   # same for bald; name TBD
   '';
@@ -158,8 +158,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
 ```
 
 - Default `llvmPackages = llvmPackages_23`: matches stable rustc 1.100's LLVM 23 and pale-darks'
-  nightly. It is the LLVM of the embedded/prebuilt helper (Wasm, PE, Mach-O) and, with D3
-  option a, of the ELF gold plugin, so `passthru.llvmMajor` is what consumers compare.
+  nightly. It is the LLVM of the embedded/prebuilt helper (Wasm, PE, Mach-O) and, per D3,
+  of the ELF gold plugin, so `passthru.llvmMajor` is what consumers compare.
 - Default stdenv, no `clangStdenv`/`llvmPackages.stdenv` override: `cargoBuildHook` takes the
   linker from the global stdenv anyway, so the override would only supply `CXX`. Setting `CXX`
   explicitly is simpler and the same in package and devShell.
@@ -229,11 +229,9 @@ bald.url = "github:futile/bald/nix-flake"; # upstream once merged; no nixpkgs fo
 ```
 
 bald keeps its own `flake.lock`, so it only rebuilds when the `bald` input is bumped, not on
-every pale-darks nixpkgs bump. With D3 option a, the gold plugin comes from bald's own
+every pale-darks nixpkgs bump. Per D3, the gold plugin comes from bald's own
 `llvmPackages`, so nothing from pale-darks' nixpkgs pin is loaded into the bald process and the
-two pins never meet at runtime. (With D3 option c, the plugin would come from pale-darks' clang;
-then an eval-time warning is needed when pale-darks' glibc or gcc major is newer than the ones
-bald was built with, compared through `passthru` values on `bald-unwrapped`.)
+two pins never meet at runtime.
 
 devShell changes:
 
@@ -243,7 +241,7 @@ devShell changes:
   pale-darks' nixpkgs. Keep `wild` and `mold` for now.
 - pale-darks uses `flake-utils.eachDefaultSystem` (its `.cargo/config.toml` also has a Darwin
   target), while bald exposes Linux only: guard the bald parts with `isLinux`.
-- clang, lld and llvm can stay at nixpkgs' default (21) with D3 option a: the clang driver plays
+- clang, lld and llvm can stay at nixpkgs' default (21) per D3: the clang driver plays
   no part in the plugin choice. Moving all three to `llvmPackages_23` together only becomes
   necessary for cross-language LTO (C dependencies compiled by clang 23 with `-flto`), a later
   option.
@@ -332,8 +330,8 @@ cross-language LTO; a binary cache; Darwin.
 
 ## Risks and things to verify
 
-- **Plugin discovery** (D3): needs the source change or a workaround; upstream may want a
-  different interface (env var vs build-time default vs honoring `-plugin`).
+- **Plugin discovery** (D3): upstream may want a different interface for the source change
+  (env var vs build-time default vs honoring `-plugin`).
 - **Wrapper overhead:** `ld-wrapper` plus a `wrapProgram` script per link; measure (phase 4).
 - **Build time:** release ThinLTO with `codegen-units = 1` over ~1.2k crates; only the crate
   compiles are cacheable, the final LTO link is not.
@@ -380,19 +378,15 @@ Made:
 - Linker-plugin LTO in a new local-only profile; CI `dist` untouched.
 - **D1** (user, 2026-12-04): pale-darks' `bald` input keeps bald's own `flake.lock` (no
   `follows`): rarer rebuilds; linker-plugin LTO only matters for release-type builds, not the
-  cranelift dev loop. With D3 option a the pins don't meet at runtime; the `shellHook` LLVM check
+  cranelift dev loop. Per D3 the pins don't meet at runtime; the `shellHook` LLVM check
   covers drift against the nightly.
 - **D2** (user, 2026-12-04): guarded sandbox-sccache override for the bald build in pale-darks'
   flake.
 - Default stdenv plus explicit `CXX`, no clang stdenv (review finding: `cargoBuildHook` ignores
   the override for linking).
-
-Open:
-
-- **D3:** how bald finds `LLVMgold.so` on Nix. a) small source change: an env override (e.g.
-  `BALD_LLVM_PLUGIN`, alongside the existing `BALD_LTO_ADAPTER`) or a build-time default, set by
-  the package to its own LLVM's plugin (recommended; fork carries the patch until upstream
-  takes it); b) a shim directory with a fake `bin/clang-23` and a `lib/LLVMgold.so` symlink on
-  bald's PATH (depends on internals of the search, fragile); c) run bald as `ld.bfd` (GNU mode
-  honors `-plugin`) with the plugin path passed explicitly (GNU ld semantics for LTO links, more
-  wrapper plumbing). The design above assumes a.
+- **D3** (user, 2026-12-04): bald finds `LLVMgold.so` on Nix through a small source change in
+  the fork: an env override (e.g. `BALD_LLVM_PLUGIN`, alongside the existing
+  `BALD_LTO_ADAPTER`; read through `bald-env`), set by the package to its own LLVM's plugin. The
+  fork carries the patch until upstream takes it. Rejected: a shim directory with a fake
+  `bin/clang-23` (depends on internals of the search, fragile) and GNU mode via `ld.bfd` (GNU ld
+  semantics for LTO links, more wrapper plumbing).
