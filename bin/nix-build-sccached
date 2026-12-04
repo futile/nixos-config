@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build nixpkgs package attributes with Rust sccache enabled.
+"""Build nixpkgs package attributes or flake packages with Rust sccache enabled.
 
 See docs/nix-sccache.md for usage examples and cache-status commands.
 """
@@ -47,7 +47,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     script_args, nix_build_args = split_args(argv)
 
     parser = argparse.ArgumentParser(
-        description="Build nixpkgs package attributes with Rust sccache enabled.",
+        description="Build nixpkgs package attributes or flake packages with Rust sccache enabled.",
         epilog=(
             "Nix build flags can be passed after --, for example: "
             "nix-build-sccached llm-wiki -- --no-link --print-build-logs"
@@ -56,8 +56,16 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--nixpkgs-path",
         type=existing_path,
-        default=existing_path(os.environ.get("NIXPKGS_PATH", os.getcwd())),
-        help="nixpkgs checkout to import; defaults to $NIXPKGS_PATH or $PWD",
+        default=None,
+        help="nixpkgs checkout to import; defaults to $NIXPKGS_PATH or $PWD (not with --flake)",
+    )
+    parser.add_argument(
+        "--flake",
+        metavar="FLAKE",
+        help=(
+            "build packages.<system>.PACKAGE_ATTR of this flake (path or flake ref) instead of "
+            "nixpkgs attrs; sccache comes from the flake's nixpkgs input"
+        ),
     )
     parser.add_argument(
         "--sccache-dir",
@@ -78,6 +86,13 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     )
 
     args = parser.parse_args(script_args)
+    if args.flake is not None and args.nixpkgs_path is not None:
+        parser.error("--flake and --nixpkgs-path are mutually exclusive")
+    if args.flake is None and args.nixpkgs_path is None:
+        args.nixpkgs_path = existing_path(os.environ.get("NIXPKGS_PATH", os.getcwd()))
+    if args.flake is not None and Path(args.flake).expanduser().exists():
+        # getFlake needs an absolute path; a git checkout then becomes git+file (dirty tree included)
+        args.flake = str(Path(args.flake).expanduser().resolve())
     args.nix_build_args = nix_build_args
     return args
 
@@ -87,13 +102,32 @@ def check_nixpkgs_path(path: Path) -> None:
         raise SystemExit(f"nix-build-sccached: not a nixpkgs checkout: {path}")
 
 
+# Nix function `lib: sccache: packageName: pkg: pkg'`, shared by both modes.
+WITH_RUST_SCCACHE = """
+lib: sccache: packageName: pkg:
+  pkg.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ sccache ];
+    env = (old.env or { }) // {
+      RUSTC_WRAPPER = lib.getExe sccache;
+      SCCACHE_DIR = builtins.getEnv "NIX_BUILD_SCCACHED_SCCACHE_DIR";
+    };
+    preBuild =
+      ''
+        echo "nix-build-sccached: building ${packageName} with SCCACHE_DIR=$SCCACHE_DIR" >&2
+        mkdir -p "$SCCACHE_DIR"
+      ''
+      + (old.preBuild or "");
+  })
+""".strip()
+
+
 def nix_expr(package_names: list[str]) -> str:
     package_names_json = json.dumps(package_names)
     return f"""
 let
   nixpkgsPath = builtins.getEnv "NIX_BUILD_SCCACHED_NIXPKGS_PATH";
-  sccacheDir = builtins.getEnv "NIX_BUILD_SCCACHED_SCCACHE_DIR";
   packageNames = builtins.fromJSON {json.dumps(package_names_json)};
+  withRustSccache = {WITH_RUST_SCCACHE};
 
   pkgs = import nixpkgsPath {{
     overlays = [
@@ -101,20 +135,6 @@ let
         let
           lib = prev.lib;
           attrPath = name: lib.splitString "." name;
-          withRustSccache = packageName: pkg:
-            pkg.overrideAttrs (old: {{
-              nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.sccache ];
-              env = (old.env or {{ }}) // {{
-                RUSTC_WRAPPER = lib.getExe prev.sccache;
-                SCCACHE_DIR = sccacheDir;
-              }};
-              preBuild =
-                ''
-                  echo "nix-build-sccached: building ${{packageName}} with SCCACHE_DIR=$SCCACHE_DIR" >&2
-                  mkdir -p "$SCCACHE_DIR"
-                ''
-                + (old.preBuild or "");
-            }});
         in
         lib.foldl' (
           acc: packageName:
@@ -122,7 +142,7 @@ let
               path = attrPath packageName;
               pkg = lib.getAttrFromPath path prev;
             in
-            lib.recursiveUpdate acc (lib.setAttrByPath path (withRustSccache packageName pkg))
+            lib.recursiveUpdate acc (lib.setAttrByPath path (withRustSccache lib prev.sccache packageName pkg))
         ) {{ }} packageNames)
     ];
   }};
@@ -131,17 +151,44 @@ map (packageName: pkgs.lib.getAttrFromPath (pkgs.lib.splitString "." packageName
 """.strip()
 
 
+def flake_expr(package_names: list[str]) -> str:
+    package_names_json = json.dumps(package_names)
+    return f"""
+let
+  flake = builtins.getFlake (builtins.getEnv "NIX_BUILD_SCCACHED_FLAKE");
+  packageNames = builtins.fromJSON {json.dumps(package_names_json)};
+  withRustSccache = {WITH_RUST_SCCACHE};
+  system = builtins.currentSystem;
+  nixpkgs =
+    flake.inputs.nixpkgs or (throw "nix-build-sccached: the flake has no nixpkgs input to take sccache from");
+  pkgs = nixpkgs.legacyPackages.${{system}};
+  lib = pkgs.lib;
+in
+map (
+  packageName:
+  withRustSccache lib pkgs.sccache packageName (
+    lib.getAttrFromPath ([ "packages" system ] ++ lib.splitString "." packageName) flake
+  )
+) packageNames
+""".strip()
+
+
 def main(argv: list[str]) -> int:
     args = parse_args(argv)
-    check_nixpkgs_path(args.nixpkgs_path)
-
-    expr = nix_expr(args.packages)
+    if args.flake is None:
+        check_nixpkgs_path(args.nixpkgs_path)
+        expr = nix_expr(args.packages)
+    else:
+        expr = flake_expr(args.packages)
     if args.dry_run:
         print(expr)
         return 0
 
     env = os.environ.copy()
-    env["NIX_BUILD_SCCACHED_NIXPKGS_PATH"] = str(args.nixpkgs_path)
+    if args.flake is None:
+        env["NIX_BUILD_SCCACHED_NIXPKGS_PATH"] = str(args.nixpkgs_path)
+    else:
+        env["NIX_BUILD_SCCACHED_FLAKE"] = args.flake
     env["NIX_BUILD_SCCACHED_SCCACHE_DIR"] = args.sccache_dir
 
     command = ["nix", "build", "--impure", "--expr", expr, *args.nix_build_args]

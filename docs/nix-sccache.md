@@ -115,6 +115,21 @@ build:
 ~/nixos/bin/nix-build-sccached --nixpkgs-path ~/gits/nixpkgs llm-wiki --dry-run
 ```
 
+## Build Flake Packages With sccache
+
+`--flake` builds `packages.<system>.<attr>` of a flake instead of nixpkgs
+attributes. sccache comes from the flake's own `nixpkgs` input, so the cache
+entries match the rustc that flake builds with:
+
+```bash
+~/nixos/bin/nix-build-sccached --flake ~/gits/bald bald-unwrapped -- --print-build-logs
+```
+
+A local path is resolved to an absolute path; inside a Git checkout Nix reads it
+as `git+file` (tracked files only, uncommitted changes included). Any other
+flake reference (`github:owner/repo/branch`) is passed to `builtins.getFlake`
+unchanged. `--flake` and `--nixpkgs-path` are mutually exclusive.
+
 ## Check sccache Disk Usage
 
 The most reliable way to check whether Nix builds are populating sccache is to
