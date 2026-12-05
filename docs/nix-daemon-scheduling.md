@@ -41,5 +41,11 @@ in the user unit `background-build.slice` (child of `background.slice`, `CPUWeig
 [`background-build-cpuset.md`](background-build-cpuset.md). Programs started by `cargo run` get an env runner that
 moves them back to `app.slice`. Opt out with `CARGO_NO_BUILD_SLICE=1`. `app.slice`
 (8G) and `session.slice` (1G) have `MemoryLow`, with 9G on the ancestors
-(`user.slice`, `user-.slice`, `user@.service`), and the ZFS ARC is capped at 8 GiB
-(kernel parameter, needs a reboot or a root write to `/sys/module/zfs/parameters/zfs_arc_max`).
+(`user.slice`, `user-.slice`, `user@.service`); `app.slice` also has `MemoryMin=6G` (6G on
+the ancestors), because fast build allocations breached the best-effort `MemoryLow`.
+`background-build.slice` has `MemoryHigh=10G`, so a large build reclaims and swaps its own
+memory instead of the desktop's. The ZFS ARC is capped at 4 GiB (kernel parameter, needs a
+reboot or a root write to `/sys/module/zfs/parameters/zfs_arc_max`): it sits outside every
+cgroup and shrinks slowly. Measured before these limits (8 GiB ARC, no MemoryMin/High): a
+full test build of pale-darks-online reached ~13 GiB, direct reclaim swapped `app.slice` out
+to 4.4 GiB and stalled the desktop for up to 10 s.

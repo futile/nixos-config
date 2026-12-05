@@ -173,22 +173,32 @@ in
     kernel.sysctl."fs.fuse.max_request_timeout" = 10;
 
     # The default ARC limit (~all RAM) makes builds push the desktop into swap before
-    # ZFS shrinks the cache; 8 GiB keeps enough for the store and checkouts.
-    kernelParams = [ "zfs.zfs_arc_max=${toString (8 * 1024 * 1024 * 1024)}" ];
+    # ZFS shrinks the cache. The ARC sits outside every cgroup and shrinks slowly, so at
+    # 8 GiB a full test build already swapped app.slice out; 4 GiB leaves room for
+    # background-build.slice's MemoryHigh (home.nix).
+    kernelParams = [ "zfs.zfs_arc_max=${toString (4 * 1024 * 1024 * 1024)}" ];
   };
 
   # Builders do not preempt interactive tasks on wakeup (docs/nix-daemon-scheduling.md).
   nix.daemonCPUSchedPolicy = "batch";
 
-  # memory.low only protects up to the ancestors' effective protection, so the chain
-  # down to the user manager needs it for app.slice/session.slice (home.nix) to work.
-  systemd.slices.user.sliceConfig.MemoryLow = "9G";
+  # memory.low/memory.min only protect up to the ancestors' effective protection, so the
+  # chain down to the user manager needs them for app.slice/session.slice (home.nix) to work.
+  # MemoryMin matches app.slice's: build bursts breached its best-effort MemoryLow.
+  systemd.slices.user.sliceConfig = {
+    MemoryLow = "9G";
+    MemoryMin = "6G";
+  };
   systemd.slices."user-" = {
     overrideStrategy = "asDropin";
-    sliceConfig.MemoryLow = "9G";
+    sliceConfig = {
+      MemoryLow = "9G";
+      MemoryMin = "6G";
+    };
   };
   systemd.services."user@".serviceConfig = {
     MemoryLow = "9G";
+    MemoryMin = "6G";
     # Merges with upstream `pids memory cpu`; lets home.nix pin background-build.slice
     # (docs/background-build-cpuset.md). Applies after reboot.
     Delegate = "cpuset";

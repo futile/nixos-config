@@ -139,9 +139,12 @@ in
 
         # Keep desktop apps and the compositor in RAM while builds compete for memory.
         # Only effective up to the user@.service protection set in default.nix.
+        # MemoryLow is best effort (fast build allocations breached it and swapped Firefox
+        # out); MemoryMin is the hard part of it.
         "systemd/user/app.slice.d/memory-low.conf".text = ''
           [Slice]
           MemoryLow=8G
+          MemoryMin=6G
         '';
         "systemd/user/session.slice.d/memory-low.conf".text = ''
           [Slice]
@@ -285,9 +288,15 @@ in
 
   # Builds (cargo wrapper, sccache) run here; the name makes it a child of the stock
   # background.slice (CPUWeight=30), so they yield CPU to app.slice and session.slice.
+  # MemoryHigh throttles and reclaims inside the slice (cache first, then its own swap)
+  # before builds push the desktop out; sized to what is left next to app.slice and the
+  # 4 GiB ARC (default.nix). A gate's test build peaked at ~13 GiB without it.
   systemd.user.slices.background-build = {
     Unit.Description = "Background build jobs";
-    Slice.AllowedCPUs = buildCpusRestricted;
+    Slice = {
+      AllowedCPUs = buildCpusRestricted;
+      MemoryHigh = "10G";
+    };
   };
 
   # Separate from the swayidle in niri.nix: with logind support, swayidle disables its
