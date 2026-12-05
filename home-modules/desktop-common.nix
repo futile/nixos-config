@@ -63,6 +63,7 @@
         lazygit
         lazydocker
         dig
+        smartmontools
 
         # `tealdeer` is a faster reimplementation of `tldr`
         # tldr
