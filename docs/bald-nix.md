@@ -1,6 +1,23 @@
 # bald on Nix: plan and design
 
-Status (2026-12-04, evening): phases 1-5 done. futile/bald branches `llvm-plugin-env` (ed7992a17,
+Status (2026-12-06): done, everything is upstream. The maintainer reworked both PRs and
+merged his versions, crediting me as co-author:
+
+- kevinheavey/bald#9 replaced #4 (`BALD_LLVM_PLUGIN`): no `OnloadFailed::may_decline`, and
+  the plugin's release is read from its versioned libLLVM dependency.
+- kevinheavey/bald#10 replaced #5: the same flake, with the docs moved to `nix/README.md`,
+  a release link with symbol order on x86_64-linux, and a node-run Wasm check. I built it in
+  the sandbox before the merge (`nix flake check` passed).
+- kevinheavey/bald#13 closed #3 (relink cache): the default cache moved above cargo's `out/`,
+  and the retained output copy is made before rustc is released.
+
+pale-darks `9c2d01e2d` follows `github:kevinheavey/bald` and dropped `BALD_CACHE=0` (bead
+pdo-ipoq closed). Client relinks are now ~10 ms patch-links; the cargo round trip is on par
+with wild (bald 2.5-2.9 s, wild 2.7-3.4 s). pdo-sn5y (LTO profile) is still open. The fork's
+branches and the D3 worktree are deleted. The sections below are historical: they still
+name the fork, `BALD_CACHE=0` and phases as they were planned.
+
+Earlier status (2026-12-04, evening): phases 1-5 done. futile/bald branches `llvm-plugin-env` (ed7992a17,
 D3 + c71b48aa0) and `nix-flake` (4694e44b3, rebased on upstream f1d934094) are pushed and
 reviewed by Opus and Fable, with fixes applied. pale-darks links dev builds with bald
 (0c33e70ad, lock bumped in 94e2180e8, `BALD_CACHE=0`; beads pdo-ipoq, pdo-sn5y). Upstream:
@@ -393,6 +410,13 @@ job on the fork, not before asked); GCC `-flto` through bald (LLD mode likely dr
 - pale-darks sets `BALD_CACHE = "0"` in its devShell for now. Upstream issue candidate (ask
   first): keep the cache, and the kept output, outside cargo's wiped `out/`, e.g. per-output
   entries under a cache directory.
+- Later corrections (issue #3 comments): the `out/` wipe comes from rust-lang/cargo#17675 and is
+  only in recent nightlies (pale-darks' `nightly-2026-11-07`), not in stable 1.100.0. The
+  `OutputChanged` declines came from outputs without a build ID: cargo's uplift hard link moved
+  the output's ctime while bald was still copying it.
+- Resolved (2026-12-06) by kevinheavey/bald#13. The cache now sits in
+  `build/<pkg>/<hash>/<bin>.bald-cache.d/`. The output is cloned, or copied under a read
+  lease, before rustc is released. pale-darks dropped `BALD_CACHE=0` (`9c2d01e2d`).
 
 ## kache in Nix sandboxes (findings, deferred)
 
