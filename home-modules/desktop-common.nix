@@ -51,6 +51,9 @@
         onefetch
         tree
 
+        # LLMs expect this to always be there
+        bc
+
         # to switch usb wifi adapater from "CD mode" to wifi mode
         usb-modeswitch
         usb-modeswitch-data
