@@ -108,6 +108,7 @@ in
           "${config.home.homeDirectory}/.pi/agent/extensions/context-pressure"
           "${config.home.homeDirectory}/.pi/agent/extensions/codex-fast"
           "${config.home.homeDirectory}/.pi/agent/extensions/bash-async"
+          "${config.home.homeDirectory}/.pi/agent/extensions/bd"
           "${config.home.homeDirectory}/.pi/agent/packages/pi-codex-image-gen"
           # Children share one ModelRuntime without the main session's extensions; without this
           # their OAuth refresh falls back to pi's built-in one with the empty seeded refresh token (400).
@@ -123,6 +124,9 @@ in
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/pi-restart-in-dir";
       ".pi/agent/extensions/context-pressure".source =
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/context-pressure";
+      # `bd` tool: runs the beads CLI with argv, no shell, so note text with backticks or $ is safe.
+      ".pi/agent/extensions/bd".source =
+        config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/bd";
       ".pi/agent/extensions/codex-fast".source =
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/codex-fast";
       ".pi/agent/extensions/static-working-indicator".source =
