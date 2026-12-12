@@ -291,11 +291,15 @@ in
   # MemoryHigh throttles and reclaims inside the slice (cache first, then its own swap)
   # before builds push the desktop out; sized to what is left next to app.slice and the
   # 4 GiB ARC (default.nix). A gate's test build peaked at ~13 GiB without it.
+  # MemoryHigh alone is overshot by parallel link bursts (desktop livelock 2026-12-12,
+  # nixos-mhz); MemoryMax OOM-kills inside the slice and systemd stops that cargo scope.
   systemd.user.slices.background-build = {
     Unit.Description = "Background build jobs";
     Slice = {
       AllowedCPUs = buildCpusRestricted;
       MemoryHigh = "10G";
+      MemoryMax = "13G";
+      MemorySwapMax = "4G";
     };
   };
 
@@ -336,10 +340,9 @@ in
         "SCCACHE_IDLE_TIMEOUT=0"
         "SCCACHE_DIR=${config.xdg.cacheHome}/sccache"
         "SCCACHE_CACHE_SIZE=${config.home.sessionVariables.SCCACHE_CACHE_SIZE}"
-        # Diagnose hung compile requests (suspected jobserver token leak, mozilla/sccache#2874, #2887).
-        # No SCCACHE_ERROR_LOG: in no-daemon mode stderr goes to journald, which rotates.
-        "SCCACHE_LOG=sccache=debug"
-        "SCCACHE_LOG_MILLIS=1"
+        # For hung compile requests (jobserver token leak, mozilla/sccache#2874, #2887), add
+        # SCCACHE_LOG=sccache=debug and SCCACHE_LOG_MILLIS=1; stderr goes to journald. Off by
+        # default: it was about a quarter of all journal lines.
       ];
       Restart = "on-failure";
       RestartSec = "5s";

@@ -17,7 +17,9 @@ let
   triple = stdenv.hostPlatform.rust.rustcTarget;
   runnerVar = "CARGO_TARGET_${lib.toUpper (builtins.replaceStrings [ "-" ] [ "_" ] triple)}_RUNNER";
 
+  # 200 is the user manager's default for its units; builds raise theirs below.
   runInAppSlice = writeShellScript "cargo-run-in-app-slice" ''
+    echo 200 >/proc/self/oom_score_adj 2>/dev/null || :
     exec ${systemdRun} --user --scope --quiet --collect --slice=app.slice --unit="cargo-run-$$-$SRANDOM" -- "$@"
   '';
 
@@ -63,6 +65,8 @@ let
       export ${runnerVar}=${runInAppSlice}
     fi
 
+    # The kernel OOM killer (lru_gen min_ttl_ms, default.nix) picks builds before the desktop.
+    echo 800 >/proc/self/oom_score_adj 2>/dev/null || :
     exec ${systemdRun} --user --scope --quiet --collect --slice=background-build.slice \
       --unit="cargo-$$-$SRANDOM" -- "$real" "$@"
   '';

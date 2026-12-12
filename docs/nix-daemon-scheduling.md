@@ -49,3 +49,14 @@ reboot or a root write to `/sys/module/zfs/parameters/zfs_arc_max`): it sits out
 cgroup and shrinks slowly. Measured before these limits (8 GiB ARC, no MemoryMin/High): a
 full test build of pale-darks-online reached ~13 GiB, direct reclaim swapped `app.slice` out
 to 4.4 GiB and stalled the desktop for up to 10 s.
+
+MemoryHigh alone did not hold: on 2026-12-12 parallel test links in a lane overcommitted
+the whole machine and reclaim livelocked the desktop for 12 minutes without an OOM kill
+(bead `nixos-mhz`). Since then the slice also has `MemoryMax=13G` and `MemorySwapMax=4G`;
+an OOM kill there makes systemd stop that cargo scope. The wrapper raises cargo's
+`oom_score_adj` to 800 (`cargo run` programs go back to 200), so a global OOM kill hits
+builds first. Global OOM kills come from MGLRU's `min_ttl_ms=1000` (tmpfiles), which
+OOM-kills instead of evicting the last second's working set. `vm.swappiness=80` overrides
+the 10 that tuned's performance profile sets, and zswap compresses swapped pages in RAM.
+`below` records per-cgroup memory and pressure; inspect an incident with
+`below replay -t "<time>"`.

@@ -172,11 +172,35 @@ in
     # ENOTCONN), so the freeze can finish. Applies to mounts created after the sysctl is set.
     kernel.sysctl."fs.fuse.max_request_timeout" = 10;
 
+    # tuned's performance profile sets 10, which made reclaim drop program code instead of
+    # swapping (desktop livelock 2026-12-12, nixos-mhz). tuned re-applies sysctl.d after its
+    # profile (reapply_sysctl), so this wins in every power mode.
+    kernel.sysctl."vm.swappiness" = 80;
+
     # The default ARC limit (~all RAM) makes builds push the desktop into swap before
     # ZFS shrinks the cache. The ARC sits outside every cgroup and shrinks slowly, so at
     # 8 GiB a full test build already swapped app.slice out; 4 GiB leaves room for
     # background-build.slice's MemoryHigh (home.nix).
-    kernelParams = [ "zfs.zfs_arc_max=${toString (4 * 1024 * 1024 * 1024)}" ];
+    kernelParams = [
+      "zfs.zfs_arc_max=${toString (4 * 1024 * 1024 * 1024)}"
+      # Compressed RAM cache in front of the swap partition (zstd is the kernel default);
+      # the shrinker writes cold compressed pages on to disk.
+      "zswap.enabled=1"
+      "zswap.shrinker_enabled=1"
+    ];
+  };
+
+  # MGLRU thrashing protection: when the last second's working set no longer fits, OOM-kill
+  # instead of evicting it (the default 0 let builds livelock the desktop, nixos-mhz).
+  # Builds raise their oom_score_adj (cargo-build-slice.nix), so they are the victims.
+  systemd.tmpfiles.rules = [ "w /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000" ];
+
+  # Records per-cgroup memory, pressure and swap; inspect a freeze with `below replay -t <time>`.
+  services.below = {
+    enable = true;
+    compression.enable = true;
+    retention.time = 14 * 24 * 3600;
+    retention.size = 4 * 1024 * 1024 * 1024;
   };
 
   # Builders do not preempt interactive tasks on wakeup (docs/nix-daemon-scheduling.md).
