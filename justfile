@@ -85,13 +85,13 @@ diff:
 
 # Nix collect garbage; dry-run; user + sudo
 nix-gc:
-    nix-collect-garbage --dry-run --delete-older-than 30d
-    sudo nix-collect-garbage --dry-run --delete-older-than 30d
+    sudo nix-collect-garbage --dry-run --delete-older-than 14d
+    nix-collect-garbage --dry-run --delete-older-than 14d
 
 # Nix collect garbage; actual run; user + sudo
 nix-gc-force:
-    nix-collect-garbage --delete-older-than 30d
-    sudo nix-collect-garbage --delete-older-than 30d
+    sudo nix-collect-garbage --delete-older-than 14d
+    nix-collect-garbage --delete-older-than 14d
 
 # Delete ZFS snapshots older than one year (dry-run, see https://github.com/bahamas10/zfs-prune-snapshots for more, might need `sudo`)
 prune-old-zfs-snapshots:
