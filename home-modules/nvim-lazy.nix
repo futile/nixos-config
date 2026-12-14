@@ -50,6 +50,8 @@ in
   home.packages = [
     my-neovide
 
+    pkgs.nvimpager
+
     # required since LazyVim 15
     pkgs.tree-sitter
   ];
