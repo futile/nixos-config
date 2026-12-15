@@ -16,7 +16,8 @@
     "~/.pi/agent/packages/pi-claude-auth"
   ],
   "defaultTools": [
-    "+send_peer_message"
+    "+send_peer_message",
+    "+codemode"
   ],
   "steeringMode": "all",
   "terminal": {
@@ -26,12 +27,10 @@
   "followUpMode": "all",
   "tuiMode": "fullscreen",
   "enabledModels": [
-    "openai/gpt-6-astra",
-    "openai/gpt-6.1-sol",
-    "openai/gpt-6-luna",
     "anthropic/claude-opus-5-5",
     "anthropic/claude-sonnet-5-5",
-    "anthropic/claude-haiku-5-5"
+    "anthropic/claude-fable-5-2",
+    "openai/gpt-6.3-astra"
   ],
   "extensions": [
     "-builtin:mcp"
@@ -44,7 +43,7 @@
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
     "{\"source\":\"git:github.com/fdietze/pi-claude-auth@main\",\"scope\":\"user\"}": "0.4.0",
-    "{\"source\":\"~/.pi/agent/packages/pi-codex-image-gen\",\"scope\":\"user\"}": "0.3.3",
+    "{\"source\":\"~/.pi/agent/packages/pi-codex-image-gen\",\"scope\":\"user\"}": "0.3.5",
     "{\"source\":\"~/.pi/agent/packages/pi-claude-auth\",\"scope\":\"user\"}": "0.4.0"
   },
   "notices": {
