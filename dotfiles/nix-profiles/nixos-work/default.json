@@ -161,9 +161,9 @@
       "outputs": null,
       "priority": 5,
       "storePaths": [
-        "/nix/store/nfa0czbs71c1qrajyrjngxwp4ij2djad-pi-1.7.0"
+        "/nix/store/h27rjbijzailqyynvnrjq0jq9zpan72z-pi-1.10.0"
       ],
-      "url": "github:numtide/llm-agents.nix/d029fc76ac85d2ac50c66975edbc2bda5a76f36c?narHash=sha256-VmjLkxjpC5WDZUTiiKrlcMi6GQfKtS0uhcdm311QVrY%3D"
+      "url": "github:numtide/llm-agents.nix/92ed3c3ffc6ce4331415c5167b7f84068b9a4d46?narHash=sha256-dmCAOMO3WN0O1I0%2B2/avADdnbEGOLUbAqL8GPfSUIRY%3D"
     },
     "yarn": {
       "active": true,

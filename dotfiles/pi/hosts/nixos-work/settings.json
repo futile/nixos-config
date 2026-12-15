@@ -2,7 +2,7 @@
   "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "high",
   "defaultProvider": "anthropic",
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.10.0",
   "theme": "light/dark",
   "packages": [
     "npm:pi-mcp-adapter",
@@ -52,5 +52,8 @@
     "cacheWarming": true,
     "compactionCosts": true,
     "reasoningDrops": true
-  }
+  },
+  "doubleEscapeAction": "none",
+  "treeFilterMode": "default",
+  "fullscreenExitOutput": "resume-hint"
 }
