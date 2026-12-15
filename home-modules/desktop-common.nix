@@ -66,6 +66,7 @@
 
         trippy
         lazygit
+        tmux
         lazydocker
         dig
         smartmontools
