@@ -190,6 +190,8 @@ in
 
           # 2026-06-25 I give in. _Everything_ seems to need this...
           nodejs
+          # yarn/pnpm shims that use the version a project's `packageManager` pins; wins over nodejs's bundled corepack
+          (pkgs.lib.hiPrio corepack)
 
           # AI etc.
           # 2026-04-02 broken until https://nixpk.gs/pr-tracker.html?pr=505911
@@ -248,6 +250,7 @@ in
           # hardware stuff
           # v4l-utils # webcam utils
           radeontop
+          amdgpu_top
         ])
       ++
         # packages from nixpkgs-unstable

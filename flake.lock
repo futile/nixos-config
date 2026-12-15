@@ -162,6 +162,26 @@
         "type": "github"
       }
     },
+    "lumine-capture": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796823540,
+        "narHash": "sha256-JvyCazWExTuR/IvNwbbWtzFwlFZkgQlFeIKEsUV+tHw=",
+        "owner": "Netflate",
+        "repo": "LumineCapture",
+        "rev": "377d9c3ae45cb4b1169e89f7fc4e8290810f9db4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Netflate",
+        "repo": "LumineCapture",
+        "type": "github"
+      }
+    },
     "nix-alien": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -476,6 +496,7 @@
         "home-manager": "home-manager",
         "isd": "isd",
         "lume-theme": "lume-theme",
+        "lumine-capture": "lumine-capture",
         "nix-alien": "nix-alien",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",

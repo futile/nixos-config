@@ -44,6 +44,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    lumine-capture = {
+      url = "github:Netflate/LumineCapture";
+      # Used through its overlay (core.nix); it repackages a prebuilt .deb, so nothing compiles.
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # hyprland = {
     #   url = "git+https://github.com/hyprwm/Hyprland?submodules=1";
     #   inputs = {

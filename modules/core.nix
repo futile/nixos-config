@@ -115,6 +115,7 @@ in
       custom-packages-overlay
       # `pkgs.nix-alien`; its flake's own package output imports a second nixpkgs (~2s eval).
       flake-inputs.nix-alien.overlays.default
+      flake-inputs.lumine-capture.overlays.default # `pkgs.lumine-capture`
       # flake-inputs.emacs-overlay.overlay
     ];
 

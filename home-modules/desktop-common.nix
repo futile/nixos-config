@@ -24,6 +24,7 @@
         nix-prefetch-git
         nix-prefetch-github
         nixpkgs-review
+        hydra-check
         nixpkgs-fmt
         nix-diff
         nix-update # the good, interactive one
@@ -34,6 +35,7 @@
 
         # screenshots
         kdePackages.spectacle
+        lumine-capture
 
         # organization/todos etc.
         # obsidian
