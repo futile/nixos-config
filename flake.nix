@@ -88,7 +88,7 @@
     };
 
     pi-actor-subagents = {
-      url = "git+https://github.com/fdietze/pi-actor-subagents?rev=7ace3f2afd195bd47650da6437742868913c8682";
+      url = "git+https://github.com/fdietze/pi-actor-subagents?rev=6fa47dad8e66bca3e5cf0fcb94fde771e3536637";
       flake = false;
     };
 

@@ -1,0 +1,27 @@
+diff --git a/extensions/actor-subagents/index.ts b/extensions/actor-subagents/index.ts
+index 3eff62c..322ddfb 100644
+--- a/extensions/actor-subagents/index.ts
++++ b/extensions/actor-subagents/index.ts
+@@ -83,13 +83,21 @@ import { timestampToolResult } from "./tool-timestamp.ts";
+  */
+ function registerToolTimestamps(pi: ExtensionAPI): void {
+   const startedAt = new Map<string, number>();
++  // Nested calls (codemode scripts, ctx.executeTool) are skipped: their results reach the calling
++  // tool, not the model, and the calling tool's own result is stamped.
+   pi.on("tool_call", (event) => {
++    if (event.parentToolCallId) return;
+     startedAt.set(event.toolCallId, Date.now());
+   });
+   pi.on("tool_result", (event) => {
++    if (event.parentToolCallId) return;
+     const start = startedAt.get(event.toolCallId);
+     startedAt.delete(event.toolCallId);
+-    return { content: timestampToolResult(event.content, start, Date.now()) };
++    // Replacing content alone would drop structuredContent.
++    return {
++      content: timestampToolResult(event.content, start, Date.now()),
++      structuredContent: event.structuredContent,
++    };
+   });
+ }
+ 

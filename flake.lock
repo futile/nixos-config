@@ -317,16 +317,16 @@
     "pi-actor-subagents": {
       "flake": false,
       "locked": {
-        "lastModified": 1793715349,
-        "narHash": "sha256-rCNjkvkdfD8mcDLpVygRDLnk3FQpbqPWBgKO5rgdPG0=",
+        "lastModified": 1795787674,
+        "narHash": "sha256-P/pMz8WGiaOUP4MwzN6rF2YypiCnMlf4rdvlROq684E=",
         "ref": "refs/heads/main",
-        "rev": "7ace3f2afd195bd47650da6437742868913c8682",
-        "revCount": 94,
+        "rev": "6fa47dad8e66bca3e5cf0fcb94fde771e3536637",
+        "revCount": 95,
         "type": "git",
         "url": "https://github.com/fdietze/pi-actor-subagents"
       },
       "original": {
-        "rev": "7ace3f2afd195bd47650da6437742868913c8682",
+        "rev": "6fa47dad8e66bca3e5cf0fcb94fde771e3536637",
         "type": "git",
         "url": "https://github.com/fdietze/pi-actor-subagents"
       }

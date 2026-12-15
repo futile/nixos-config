@@ -24,6 +24,8 @@ let
     patch -d "$out" -p1 --fuzz=0 --no-backup-if-mismatch < ${../patches/pi-actor-subagents-restart.patch}
     # bash-async jobs signal: swarm-line total, kill report, terminal progress while jobs run.
     patch -d "$out" -p1 --fuzz=0 --no-backup-if-mismatch < ${../patches/pi-actor-subagents-background-jobs.patch}
+    # Skip nested (codemode) tool calls when stamping, keep structuredContent; fdietze/pi-actor-subagents#14.
+    patch -d "$out" -p1 --fuzz=0 --no-backup-if-mismatch < ${../patches/pi-actor-subagents-nested-tool-timestamps.patch}
   '';
   # Billing shim off unless PI_CLAUDE_AUTH_BILLING_SHIM=1 (redundant as of 2026-12, see patch).
   patchedClaudeAuth = pkgs.runCommand "pi-claude-auth" { } ''
@@ -33,13 +35,30 @@ let
 
     patch -d "$out" -p1 --fuzz=0 --no-backup-if-mismatch < ${../patches/pi-claude-auth-billing-shim-opt-in.patch}
   '';
+  # Pi labels local-path packages by their entry's directory ("src", "dist"). Re-export the
+  # manifest's single extension from extensions/<label>/index.ts so Pi shows <label> instead.
+  labelPiPackage =
+    label: pkg:
+    pkgs.runCommand "pi-${label}" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      cp -R "${pkg}/." "$out/"
+      chmod -R u+w "$out"
+      cd "$out"
+
+      entry=$(jq -er '.pi.extensions | if length == 1 then .[0] else error("expected one extension") end' package.json)
+      entry=''${entry#./}
+      test -f "$entry"
+      mkdir -p "extensions/${label}"
+      printf 'export { default } from "../../%s";\n' "$entry" > "extensions/${label}/index.ts"
+      jq '.pi.extensions = ["./extensions/${label}/index.ts"]' package.json > package.json.new
+      mv package.json.new package.json
+    '';
   # npm build output (English UI since 0.3.3).
   codexImageGen = pkgs.runCommand "pi-codex-image-gen" { } ''
     mkdir -p "$out"
     tar -xzf ${
       pkgs.fetchurl {
-        url = "https://registry.npmjs.org/@buyong/pi-codex-image-gen/-/pi-codex-image-gen-0.3.3.tgz";
-        hash = "sha256-aoO7CKBqe2vxfVzfRhRzCmN8ewQSc5Jc8kRy5DG5qP4=";
+        url = "https://registry.npmjs.org/@buyong/pi-codex-image-gen/-/pi-codex-image-gen-0.3.5.tgz";
+        hash = "sha256-FZVpwioYA/2zUqGpf2Nt3EIoHm78ghG2UC0fxZ3UwYo=";
       }
     } -C "$out" --strip-components=1
   '';
@@ -93,8 +112,8 @@ in
         nudgeAtPercent = 100;
       };
       # Loaded as a local package from settings.json (its manifest also declares skills).
-      ".pi/agent/packages/pi-codex-image-gen".source = codexImageGen;
-      ".pi/agent/packages/pi-claude-auth".source = patchedClaudeAuth;
+      ".pi/agent/packages/pi-codex-image-gen".source = labelPiPackage "codex-image-gen" codexImageGen;
+      ".pi/agent/packages/pi-claude-auth".source = labelPiPackage "claude-auth" patchedClaudeAuth;
       ".pi/agent/extensions/actor-subagents".source =
         "${patchedActorSubagents}/extensions/actor-subagents";
       ".pi/agent/actor-subagents/settings.json".text = builtins.toJSON {
@@ -109,6 +128,7 @@ in
           "${config.home.homeDirectory}/.pi/agent/extensions/codex-fast"
           "${config.home.homeDirectory}/.pi/agent/extensions/bash-async"
           "${config.home.homeDirectory}/.pi/agent/extensions/bd"
+          "${config.home.homeDirectory}/.pi/agent/extensions/cmd"
           "${config.home.homeDirectory}/.pi/agent/packages/pi-codex-image-gen"
           # Children share one ModelRuntime without the main session's extensions; without this
           # their OAuth refresh falls back to pi's built-in one with the empty seeded refresh token (400).
@@ -127,6 +147,9 @@ in
       # `bd` tool: runs the beads CLI with argv, no shell, so note text with backticks or $ is safe.
       ".pi/agent/extensions/bd".source =
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/bd";
+      # `cmd` tool: any program with argv, no shell, stdin, required timeout, structured output.
+      ".pi/agent/extensions/cmd".source =
+        config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/cmd";
       ".pi/agent/extensions/codex-fast".source =
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/codex-fast";
       ".pi/agent/extensions/static-working-indicator".source =
