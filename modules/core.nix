@@ -113,6 +113,8 @@ in
       # nixpkgs-master-overlay
       # nixpkgs-local-overlay
       custom-packages-overlay
+      # `pkgs.nix-alien`; its flake's own package output imports a second nixpkgs (~2s eval).
+      flake-inputs.nix-alien.overlays.default
       # flake-inputs.emacs-overlay.overlay
     ];
 

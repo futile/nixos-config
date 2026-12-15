@@ -266,7 +266,7 @@ in
       ++
         # packages from other nixpkgs branches
         [
-          flake-inputs.nix-alien.packages.${system}.nix-alien
+          pkgs.nix-alien
         ];
 
     # use locally-built `marker` if available

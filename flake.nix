@@ -40,6 +40,8 @@
 
     nix-alien = {
       url = "github:thiagokokada/nix-alien";
+      # Used through its overlay (core.nix), so no separate nixpkgs instance is evaluated.
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # hyprland = {

@@ -441,6 +441,9 @@ in
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
 
+  # Skip the NixOS manual and configuration.nix man page: ~1s of every rebuild's evaluation.
+  documentation.nixos.enable = false;
+
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
   # on your system were taken. It‘s perfectly fine and recommended to leave
