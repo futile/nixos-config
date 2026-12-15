@@ -165,8 +165,9 @@ in
     blenderPackage = pkgs.nixpkgs-unstable.blender;
   };
 
+  # Disabled 2026-12: unused. Before re-enabling, note newer Gas City only accepts bd 1.3/1.4.
   my.gascity = {
-    enable = true;
+    enable = false;
     supervisor.installOnActivation = true;
   };
 
