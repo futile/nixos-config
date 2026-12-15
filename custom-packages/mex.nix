@@ -6,16 +6,16 @@
 
 buildNpmPackage rec {
   pname = "mex";
-  version = "0.6.3";
+  version = "0.8.5";
 
   src = fetchFromGitHub {
     owner = "mex-memory";
     repo = "mex";
     rev = "v${version}";
-    hash = "sha256-bZ8xLbnIo3TXSRwNJvU5i76BFCSh7y3UVTmdd0ncJis=";
+    hash = "sha256-pg6JnRiZIQFNXgXA+pQjMJfgYYjDgjCvt0lsuDJAu7Q=";
   };
 
-  npmDepsHash = "sha256-LAso3ZZAuOQ3I35zJITKrlkzSCxxR9jnWbgPuQhwhQQ=";
+  npmDepsHash = "sha256-Q1KvOJx6/etNWULLc/gWLzbusxs7cCS2PbDbtdFUlw0=";
 
   npmBuildScript = "build";
 
