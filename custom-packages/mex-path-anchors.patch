@@ -1,0 +1,14 @@
+diff --git a/src/drift/claims.ts b/src/drift/claims.ts
+index 5019d3fb..34a9a44c 100644
+--- a/src/drift/claims.ts
++++ b/src/drift/claims.ts
+@@ -155,7 +155,8 @@ export function extractClaims(filePath: string, source: string): Claim[] {
+       if (!COMMAND_PREFIXES.test(node.value) && !TEMPLATE_PLACEHOLDER.test(node.value) && !isNotAPath(node.value) && !examplesByContext.has(node)) {
+         claims.push({
+           kind: "path",
+-          value: node.value,
++          // A `#anchor` or `::symbol` suffix names a part of the file, not the file.
++          value: node.value.replace(/(?:#|::)[^/]*$/, ""),
+           source,
+           line,
+           section: heading,

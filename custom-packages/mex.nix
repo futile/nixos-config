@@ -15,6 +15,9 @@ buildNpmPackage rec {
     hash = "sha256-pg6JnRiZIQFNXgXA+pQjMJfgYYjDgjCvt0lsuDJAu7Q=";
   };
 
+  # shortcut: local fix for `path#anchor` / `path::symbol` false MISSING_PATH, drop when upgrading to 0.9 (new checker).
+  patches = [ ./mex-path-anchors.patch ];
+
   npmDepsHash = "sha256-Q1KvOJx6/etNWULLc/gWLzbusxs7cCS2PbDbtdFUlw0=";
 
   npmBuildScript = "build";
