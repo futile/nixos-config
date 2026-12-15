@@ -39,10 +39,15 @@ test("huge output is capped per stream", async () => {
   assert.equal(r.stdout.length, MAX_CAPTURE_CHARS);
 });
 
-test("bad input, shell -c and missing programs are refused", async () => {
+test("bad input and missing programs are refused", async () => {
   await assert.rejects(runCmd({ command: "true", timeout: 0 }, "/"), /timeout/);
   await assert.rejects(runCmd({ command: "true" } as any, "/"), /timeout/);
   await assert.rejects(runCmd({ command: "true", args: [1 as any], timeout: 5 }, "/"), /array of strings/);
-  await assert.rejects(runCmd({ command: "/bin/sh", args: ["-ec", "ls"], timeout: 5 }, "/"), /bash tool/);
   await assert.rejects(runCmd({ command: "no-such-program-xyz", timeout: 5 }, "/"), /command not found/);
+});
+
+test("sh -c with positional args keeps free text out of the script", async () => {
+  const text = "`x` $(echo no) \"q\" 'q'";
+  const r = await runCmd({ command: "sh", args: ["-c", 'printf %s "$1" | tr a-z A-Z', "_", text], timeout: 5 }, "/");
+  assert.equal(r.stdout, text.toUpperCase());
 });

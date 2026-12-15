@@ -334,11 +334,11 @@
     "pi-bash-async": {
       "flake": false,
       "locked": {
-        "lastModified": 1792809784,
-        "narHash": "sha256-LZcf3T04OdO2ppPwI/E+uzTrq1+eOI+JEf/XM4N1yRY=",
+        "lastModified": 1797313847,
+        "narHash": "sha256-LfEuLIfux+nR0JQdToeWoOjv7N3C4pN2af8tnacv1rc=",
         "owner": "futile",
         "repo": "pi-bash-async",
-        "rev": "26a29d5146847afd4264016f5ad642fd1616f653",
+        "rev": "864f0262bc447b36fa9e1961ceaef4c23053bffe",
         "type": "github"
       },
       "original": {

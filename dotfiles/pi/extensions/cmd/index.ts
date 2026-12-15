@@ -1,11 +1,9 @@
 import { spawn } from "node:child_process";
-import { basename } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 /** Per-stream capture limit; scripts get up to this much, the model sees MODEL_OUTPUT_CHARS. */
 export const MAX_CAPTURE_CHARS = 1024 * 1024;
 export const MODEL_OUTPUT_CHARS = 50_000;
-const SHELLS = new Set(["sh", "bash", "zsh", "fish", "dash", "ksh"]);
 
 export type CmdParams = { command: string; args?: string[]; cwd?: string; stdin?: string; timeout: number };
 export type CmdResult = {
@@ -23,9 +21,6 @@ function validate(p: CmdParams): void {
   const args = p.args ?? [];
   if (!Array.isArray(args) || args.some((a) => typeof a !== "string")) throw new Error("args must be an array of strings");
   if (typeof p.timeout !== "number" || !(p.timeout > 0)) throw new Error("timeout must be a positive number of seconds");
-  if (SHELLS.has(basename(p.command)) && args.some((a) => /^-\w*c/.test(a))) {
-    throw new Error("cmd runs programs without a shell; use the bash tool for shell scripts");
-  }
 }
 
 /** Runs `command` with `args` as argv, never through a shell; stdin is closed unless given. */
@@ -114,6 +109,7 @@ export default function cmd(pi: ExtensionAPI): void {
     promptSnippet: "Run a program with argv arguments, no shell (git, gh, bd, ...)",
     promptGuidelines: [
       "Use cmd instead of bash for commands whose arguments carry free text (commit messages, issue bodies, notes), so backticks, $ and quotes reach the program verbatim; pass long text through stdin (e.g. --body-file -) instead of heredocs.",
+      "When free text needs shell features (pipes, &&), keep the script fixed and pass the text as positional arguments: {\"command\": \"sh\", \"args\": [\"-c\", \"git log --grep=\\\"$1\\\" | head -20\", \"_\", \"<free text>\"]}.",
     ],
     parameters: {
       type: "object",

@@ -138,7 +138,7 @@ in
         childExtensionStatusKeys = [ "bash-async" ];
       };
       # Async background bash jobs (fork: /reload keeps jobs, ⏳N footer status + pi.events signal
-      # for actor-subagents, command display); its own tests live in the fork.
+      # for actor-subagents, command display, cmd_async argv jobs); its own tests live in the fork.
       ".pi/agent/extensions/bash-async".source = flake-inputs.pi-bash-async;
       ".pi/agent/extensions/pi-restart-in-dir".source =
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/pi-restart-in-dir";
