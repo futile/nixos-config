@@ -87,6 +87,7 @@
         # ksystemlog # seems very cool, but sadly seems to not work without more/full KDE
 
         # development
+        ast-grep # structural code search/rewrite
         conda
         sublime-merge
         # dbeaver-bin
