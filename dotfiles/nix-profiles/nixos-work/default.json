@@ -88,17 +88,6 @@
       ],
       "url": "github:fdietze/context-efficiency-metrics/9047fc32b104db9a62f6cb6f8a4e510898539c20?narHash=sha256-L1%2BiuRYyneKv3%2BMGLfn7Dxe8m3sQY6DKvs9J3k63Uv4%3D"
     },
-    "gh": {
-      "active": true,
-      "attrPath": "legacyPackages.x86_64-linux.gh",
-      "originalUrl": "flake:unstable",
-      "outputs": null,
-      "priority": 5,
-      "storePaths": [
-        "/nix/store/y7rnnq2qqi43sajrpc3yfqln3ivqgc9b-gh-2.103.0"
-      ],
-      "url": "path:/nix/store/c8qzbml2czb3kwna9c6mi9d8frw09i2x-source?lastModified=1792782095&narHash=sha256-KtL%2Bp7f7jY34cO5Mt0/hUZNE3spnINk7hwpYxM2XLC4%3D&rev=901c54c08bdc20e00c2b3c73716b97497b1b3c74"
-    },
     "hydra-check": {
       "active": true,
       "attrPath": "legacyPackages.x86_64-linux.hydra-check",
@@ -132,6 +121,17 @@
       ],
       "url": "path:/nix/store/gw7fxaw8z5szcqlzyzcnrshzi60zj664-source?lastModified=0&narHash=sha256-md8WlXOlfnIeHeOScMTTHFyf2d6iaTwPl2apR5EQ3P4%3D"
     },
+    "mindwalk": {
+      "active": true,
+      "attrPath": "packages.x86_64-linux.mindwalk",
+      "originalUrl": "github:numtide/llm-agents.nix",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/kzlrmmmpwm2wjaf7wf5fmyfm582dsgcx-mindwalk-0.5.0"
+      ],
+      "url": "github:numtide/llm-agents.nix/92ed3c3ffc6ce4331415c5167b7f84068b9a4d46?narHash=sha256-dmCAOMO3WN0O1I0%2B2/avADdnbEGOLUbAqL8GPfSUIRY%3D"
+    },
     "nixpkgs-update": {
       "active": true,
       "attrPath": "packages.x86_64-linux.default",
@@ -139,9 +139,9 @@
       "outputs": null,
       "priority": 5,
       "storePaths": [
-        "/nix/store/d5s5fc9sg64njvwfa34cs3ij2cfabl2x-nixpkgs-update-0.4.0"
+        "/nix/store/zyhvq1slkjjrywxdmi55a7r1zmma8q29-nixpkgs-update-0.4.0"
       ],
-      "url": "github:ryantm/nixpkgs-update/b089717082e2a3897411ab52da913a93bff0342d?narHash=sha256-jfR42VgOArea7swkcaaikd0%2Br0V%2BoT7UnVYB5J8fjIE%3D"
+      "url": "github:ryantm/nixpkgs-update/375d2bae08773b3b8f816d3781a5bea478632b0f?narHash=sha256-KZlgmZLdDmpy4OsHilezUBnprqH3LZ34r72Szyc49FA%3D"
     },
     "out": {
       "active": true,
