@@ -49,6 +49,7 @@ Validation is configuration-focused, with additional shell tests under `tests/` 
 - Documentation/instruction-only changes: inspect the diff and check referenced paths and commands. Nix evaluation and builds are unnecessary unless configuration or executable behavior also changed.
 - Nix configuration changes: run `just format`, `just format-check`, and `nice -n 19 just check`.
 - Package or host changes: additionally build the affected package or host. Use `just build` for the current Linux host and `nice -n 19 just hm-build` for `hm-cf`.
+- Before handing off `just switch`, `just build` must pass on the final, committed state (`just check` only evaluates; it does not build packages).
 - Scripts and extensions: run their relevant existing tests; add focused regression coverage for changed behavior.
 - Activation changes: verify the affected behavior when authorized and report the exact command. Building does not verify activation; do not switch a live system merely to satisfy a test requirement.
 - Report unavailable or blocked checks; do not claim they passed. After applicable checks pass, broaden or repeat them only for new changes, failures, or a specific unresolved concern.
