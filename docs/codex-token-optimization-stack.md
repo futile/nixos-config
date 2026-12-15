@@ -370,12 +370,10 @@ Reasons:
   debugging surface than local CLI/MCP tools.
 - RTK is already available independently in nixpkgs.
 
-The package expression remains in `custom-packages/headroom.nix` and the
-service definition remains gated in `home-modules/codex-token-optimization.nix`
-for future manual experiments. The package is not installed through Home
-Manager, the service is not started, and `nixos-work` does not include Headroom
-in the host `my.rustSccache.customPackageNames` list. This keeps the package
-definition around without making normal `just switch` builds pay for it.
+The package (`custom-packages/headroom.nix`, its websocket preflight patch, and
+the gated `headroom.service` in `home-modules/codex-token-optimization.nix`) has
+since been removed from the repo. To experiment again, restore them from git
+history: `git log --diff-filter=D -- custom-packages/headroom.nix`.
 
 ### Headroom Evaluation
 
@@ -442,9 +440,7 @@ stayed alive.
 
 The resulting decision is:
 
-- Keep `custom-packages/headroom.nix` and
-  `custom-packages/patches/headroom-codex-ws-oversize-preflight.patch` for
-  future manual experiments.
+- Remove the Headroom package and patch (done; recoverable from git history).
 - Do not install Headroom in the normal Codex Home Manager profile.
 - Do not start `headroom.service` by default.
 - Do not keep active Codex `model_providers.headroom`,

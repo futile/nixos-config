@@ -202,7 +202,6 @@
         codebase-memory-mcp = inputs.codebase-memory-mcp.packages.${system}.default;
         context-mode = pkgsForSystemAllowUnfree.callPackage ./custom-packages/context-mode.nix { };
         gascity = pkgsForSystem.callPackage ./custom-packages/gascity.nix { };
-        headroom = withRustSccache (pkgsForSystem.callPackage ./custom-packages/headroom.nix { });
         llm-wiki = withRustSccache (pkgsForSystem.callPackage ./custom-packages/llm-wiki.nix { });
         mcp-for-blender = pkgsForSystem.callPackage ./custom-packages/mcp-for-blender.nix { };
         mex = pkgsForSystem.callPackage ./custom-packages/mex.nix { };

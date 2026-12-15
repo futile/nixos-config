@@ -46,7 +46,6 @@ let
       agent-safehouse = final.callPackage ../custom-packages/agent-safehouse.nix { };
       context-mode = final.callPackage ../custom-packages/context-mode.nix { };
       gascity = final.callPackage ../custom-packages/gascity.nix { };
-      headroom = final.callPackage ../custom-packages/headroom.nix { };
       llm-wiki = final.callPackage ../custom-packages/llm-wiki.nix { };
       mcp-for-blender = final.callPackage ../custom-packages/mcp-for-blender.nix { };
       mex = final.callPackage ../custom-packages/mex.nix { };

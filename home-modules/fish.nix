@@ -62,9 +62,6 @@
 
       # let's try this out :) -- works great!
       cat = "bat";
-
-      # Headroom is currently disabled for Codex. See
-      # docs/codex-token-optimization-stack.md#headroom-evaluation.
     };
 
     functions = {

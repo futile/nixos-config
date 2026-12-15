@@ -1,5 +1,9 @@
 # Headroom Pipeline And Runtime Knobs
 
+> Headroom has been removed from this repo. The package, patch and service
+> referenced below live in git history:
+> `git log --diff-filter=D -- custom-packages/headroom.nix`.
+
 This note describes Headroom as packaged in this repo at `headroom-ai` 0.22.3,
 with the local Nix patches currently applied. It combines the hosted docs at
 <https://headroom-docs.vercel.app/docs>, DeepWiki's repository overview, and
