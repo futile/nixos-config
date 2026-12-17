@@ -200,22 +200,23 @@ approval_mode = "approve"
 [mcp_servers.context-mode.tools.ctx_execute_file]
 approval_mode = "approve"
 
-[mcp_servers.serena]
-startup_timeout_sec = 15
-command = "/home/felix/nixos/bin/serena-mcp-with-desktop-env"
-args = ["start-mcp-server", "--project-from-cwd", "--context=codex"]
-
-[mcp_servers.serena.tools.write_memory]
-approval_mode = "approve"
-
-[mcp_servers.serena.tools.safe_delete_symbol]
-approval_mode = "approve"
-
-[mcp_servers.serena.tools.edit_memory]
-approval_mode = "approve"
-
-[mcp_servers.serena.tools.rename_symbol]
-approval_mode = "approve"
+# Serena disabled 2026-12 (see home-modules/serena.nix).
+# [mcp_servers.serena]
+# startup_timeout_sec = 15
+# command = "/home/felix/nixos/bin/serena-mcp-with-desktop-env"
+# args = ["start-mcp-server", "--project-from-cwd", "--context=codex"]
+#
+# [mcp_servers.serena.tools.write_memory]
+# approval_mode = "approve"
+#
+# [mcp_servers.serena.tools.safe_delete_symbol]
+# approval_mode = "approve"
+#
+# [mcp_servers.serena.tools.edit_memory]
+# approval_mode = "approve"
+#
+# [mcp_servers.serena.tools.rename_symbol]
+# approval_mode = "approve"
 
 [mcp_servers.codebase-memory-mcp]
 command = "codebase-memory-mcp"

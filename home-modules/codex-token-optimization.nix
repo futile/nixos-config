@@ -1,17 +1,14 @@
 {
   config,
-  flake-inputs,
   pkgs,
-  system,
   thisFlakePath,
   ...
 }:
 {
   home.packages = with pkgs; [
-    flake-inputs.codebase-memory-mcp.packages.${system}.default
     my-custom-packages.context-mode
-    my-custom-packages.serena
-    rtk
+    # Serena is disabled (2026-12); see home-modules/serena.nix to re-enable.
+    # my-custom-packages.serena
   ];
 
   home.file.".codex/hooks.json".source =

@@ -34,8 +34,8 @@ These rules override conflicting skill guidance. Explicit user requests take pre
 ## Tools
 
 - Prefer `rtk <command>` for noisy output; use raw commands when exact output matters. Optimize output volume, not command count.
-- Use `rg` and file reads for exact text, docs, and configuration; use Serena/CBM for symbolic or structural exploration.
-- In Pi's MCP gateway, read Serena's instructions with `mcp({ tool: "serena_initial_instructions", args: {} })`; it takes no parameters. Use this verified call directly, not a preliminary discovery call or the dotted name `serena.initial_instructions`. For an unknown tool or a name/schema mismatch, use `mcp({ search: "<operation>" })` or `mcp({ describe: "<tool_name>" })` and use the returned name/schema; do not assume Pi's names in another harness.
+- Use `rg` and file reads for exact text, docs, and configuration; use CBM for symbolic or structural exploration.
+- In Pi's MCP gateway, for an unknown tool or a name/schema mismatch, use `mcp({ search: "<operation>" })` or `mcp({ describe: "<tool_name>" })` and use the returned name/schema; do not assume Pi's names in another harness.
 - Use DeepWiki early when investigating an unfamiliar GitHub-hosted dependency or relevant upstream/reference project. “Unfamiliar” means the relevant execution path, subsystem boundaries, or responsible source symbols have not already been established in the current session.
 - DeepWiki is especially useful for architecture, subsystem relationships, implementation concepts, locating likely source files/symbols, and finding upstream patterns, examples, and tests that may inform a project-specific implementation.
 - Treat DeepWiki output as orientation and candidate design input, not final evidence or a locally approved design. Verify consequential behavior against the pinned dependency version, upstream source, or official documentation, and check proposed patterns against the local codebase, requirements, and conventions before adopting them.

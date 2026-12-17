@@ -56,7 +56,7 @@ in
       "${home-modules}/codex.nix"
       "${home-modules}/codex-token-optimization.nix"
       "${home-modules}/pi.nix"
-      "${home-modules}/serena.nix"
+      # "${home-modules}/serena.nix" # disabled 2026-12, see that file
       "${home-modules}/gascity.nix"
       "${home-modules}/nix-profile-snapshot.nix"
       "${home-modules}/fish.nix"
@@ -99,10 +99,10 @@ in
     settingsJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-work/settings.json";
     mcpAdapterJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-work/mcp-adapter.json";
   };
-  my.serena = {
-    configYml = "${thisFlakePath}/dotfiles/serena/hosts/nixos-work/serena_config.yml";
-    globalMemoriesDir = "${thisFlakePath}/dotfiles/serena/hosts/nixos-work/memories/global";
-  };
+  # my.serena = {
+  #   configYml = "${thisFlakePath}/dotfiles/serena/hosts/nixos-work/serena_config.yml";
+  #   globalMemoriesDir = "${thisFlakePath}/dotfiles/serena/hosts/nixos-work/memories/global";
+  # };
 
   xdg = {
     enable = true;

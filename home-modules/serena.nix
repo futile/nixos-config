@@ -1,3 +1,11 @@
+# Serena is currently disabled (2026-12). To re-enable:
+# - import this module and set `my.serena` in the host's home.nix (see hosts/nixos-work/home.nix),
+# - add `my-custom-packages.serena` back to home-modules/codex-token-optimization.nix,
+# - drop `"disabled": true` from serena in dotfiles/pi/hosts/<host>/mcp-adapter.json,
+# - for Codex: uncomment [mcp_servers.serena] in its config.toml and restore the
+#   `serena-hooks activate|cleanup --client=codex` hooks in dotfiles/codex/hooks.json,
+# - restore the Serena lines in dotfiles/codex/AGENTS.md (Tools section).
+# The package pins Serena itself (custom-packages/serena-with-editor-tools.nix).
 {
   config,
   lib,
