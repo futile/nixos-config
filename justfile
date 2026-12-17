@@ -17,11 +17,11 @@ switch:
 switch-boot:
     sudo nixos-rebuild boot
 
-# Build using home-manager (only)
+# Build using home-manager (only; hm-cf, currently unused)
 hm-build:
     home-manager build --flake .
 
-# Switch using home-manager (only)
+# Switch using home-manager (only; hm-cf, currently unused)
 hm-switch:
     home-manager switch --flake .
 

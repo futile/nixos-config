@@ -4,7 +4,7 @@
 
 `flake.nix` is the entrypoint for all systems and exposes the shared formatter. Put machine-specific configuration in `hosts/` (`nixos-home/`, `nixos-work/`, `hm-cf/`). Keep reusable NixOS modules in `modules/` and reusable Home Manager modules in `home-modules/`. Store application config under `dotfiles/`, helper executables in `bin/`, non-PATH automation in `scripts/`, and ad hoc project dev flakes in `project-flakes/`. Use `docs/` for contributor-facing reference material such as [`docs/macos-permissions.md`](docs/macos-permissions.md).
 
-Treat `hosts/hm-cf/` as macOS-only. Do not change `hm-cf` files unless the task is explicitly for a macOS device or macOS-specific behavior.
+Treat `hosts/hm-cf/` as macOS-only and currently unused: there is no macOS machine at the moment, and the config is kept only as reference for a future one. Do not change `hm-cf` files, build it, or keep it in sync with Linux changes unless the task is explicitly for a macOS device or macOS-specific behavior.
 
 ## Build, Test, and Development Commands
 
@@ -13,7 +13,7 @@ Prefer `just` recipes over ad hoc commands:
 - `just check`: run `nix flake check` for repository-level evaluation.
 - `just build`: build the current host system to `./result` without switching.
 - `just switch`: apply the current NixOS configuration on Linux.
-- `just hm-build` / `just hm-switch`: build or switch the standalone Home Manager config.
+- `just hm-build` / `just hm-switch`: build or switch the standalone Home Manager config (`hm-cf`, currently unused).
 - `just format`: run `nix fmt` and format the `justfile`.
 - `just format-check`: fail if formatting is not clean.
 
@@ -48,7 +48,7 @@ Validation is configuration-focused, with additional shell tests under `tests/` 
 
 - Documentation/instruction-only changes: inspect the diff and check referenced paths and commands. Nix evaluation and builds are unnecessary unless configuration or executable behavior also changed.
 - Nix configuration changes: run `just format`, `just format-check`, and `nice -n 19 just check`.
-- Package or host changes: additionally build the affected package or host. Use `just build` for the current Linux host and `nice -n 19 just hm-build` for `hm-cf`.
+- Package or host changes: additionally build the affected package or host. Use `just build` for the current Linux host; `nice -n 19 just hm-build` for `hm-cf` only needs a macOS machine, which is currently unavailable.
 - Before handing off `just switch`, `just build` must pass on the final, committed state (`just check` only evaluates; it does not build packages).
 - Scripts and extensions: run their relevant existing tests; add focused regression coverage for changed behavior.
 - Activation changes: verify the affected behavior when authorized and report the exact command. Building does not verify activation; do not switch a live system merely to satisfy a test requirement.

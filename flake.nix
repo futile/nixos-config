@@ -307,6 +307,11 @@
         ];
       };
 
+      # Currently unused (no macOS machine); kept as reference for a future one.
+      # For a new macOS setup, import `inputs.nixpkgs-pkgs-unstable` here instead of `nixpkgs`:
+      # nixos-unstable is gated on NixOS tests only, not darwin builds, while nixpkgs-unstable
+      # is gated on darwin builds too (fewer uncached/broken packages). Its home-manager input
+      # follows `nixpkgs`, so check home-manager compatibility when switching.
       homeConfigurations."frath" = home-manager.lib.homeManagerConfiguration {
         pkgs = import nixpkgs {
           system = "aarch64-darwin";

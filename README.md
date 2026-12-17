@@ -19,6 +19,13 @@ The general layout of this repository is as follows:
 
 ## macOS
 
+**Currently unused:** there is no macOS machine right now. `hosts/hm-cf/` and the
+macOS recipes/docs are kept as reference for a future one. When setting one up again,
+base its packages on `nixpkgs-unstable` instead of `nixos-unstable`: the latter only
+waits for NixOS (Linux) tests, while `nixpkgs-unstable` also waits for darwin builds,
+so fewer packages are uncached or broken on macOS (see the comment on
+`homeConfigurations."frath"` in `flake.nix`).
+
 The `hosts/hm-cf/` host targets macOS (aarch64-darwin) and is managed via
 home-manager standalone (no nix-darwin). Apps are installed via
 `targets.darwin.copyApps` into `~/Applications/Home Manager Apps/`.
