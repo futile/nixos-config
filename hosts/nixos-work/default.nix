@@ -372,11 +372,6 @@ in
     nix-ld.enable = true;
   };
 
-  # shortcut: upstream programs.ccache wraps a Perl script setgid, which the new
-  # ensure-wrapper-integrity check rejects (non-ELF); re-enable once nixpkgs ships an ELF helper.
-  # Stats meanwhile: `sudo env CCACHE_DIR=/var/cache/ccache ccache -s`
-  security.wrappers.nix-ccache.enable = false;
-
   my.rustSccache = {
     enable = true;
     customPackageNames = [
