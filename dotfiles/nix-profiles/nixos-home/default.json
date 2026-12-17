@@ -1,0 +1,137 @@
+{
+  "elements": {
+    "blender": {
+      "active": true,
+      "attrPath": "legacyPackages.x86_64-linux.blender",
+      "originalUrl": "flake:stable",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/sy544b58id7il68pkya0mlyysx5w4vb7-blender-4.3.2"
+      ],
+      "url": "path:/nix/store/1728d3jg85mkz2w2cvk6vi74i30fn6x7-source?lastModified=1742422364&narHash=sha256-mNqIplmEohk5jRkqYqG19GA8MbQ/D4gQSK0Mu4LvfRQ%3D&rev=a84ebe20c6bc2ecbcfb000a50776219f48d134cc"
+    },
+    "ddcui": {
+      "active": true,
+      "attrPath": "legacyPackages.x86_64-linux.ddcui",
+      "originalUrl": "flake:unstable",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/7cpgz5krsxp69gkjs4b3ak2i8kssnrid-ddcui-0.6.0"
+      ],
+      "url": "path:/nix/store/dbg8dsy231ckdqdz6hjwzmp9cfa6bfqf-source?lastModified=1742578646&narHash=sha256-GiQ40ndXRnmmbDZvuv762vS%2Bgew1uDpFwOfgJ8tLiEs%3D&rev=94c4dbe77c0740ebba36c173672ca15a7926c993"
+    },
+    "ddcutil": {
+      "active": true,
+      "attrPath": "legacyPackages.x86_64-linux.ddcutil",
+      "originalUrl": "flake:unstable",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/k1xk3dz0806v4i28dxd68qz7d5clhv4w-ddcutil-2.2.0"
+      ],
+      "url": "path:/nix/store/dbg8dsy231ckdqdz6hjwzmp9cfa6bfqf-source?lastModified=1742578646&narHash=sha256-GiQ40ndXRnmmbDZvuv762vS%2Bgew1uDpFwOfgJ8tLiEs%3D&rev=94c4dbe77c0740ebba36c173672ca15a7926c993"
+    },
+    "ghostty": {
+      "active": true,
+      "attrPath": "packages.x86_64-linux.default",
+      "originalUrl": "github:ghostty-org/ghostty",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/4hwzg2qq422rnd1gh5fnic4jra89r1kq-ghostty-1.1.4"
+      ],
+      "url": "github:ghostty-org/ghostty/0afb922375b2f8329f1c923cb58df75ddd4a6eb1?narHash=sha256-SvCTbeFnojkQ9Y6SjSTru2xaeqF4BvcteCcggfb5LGk%3D"
+    },
+    "nvimpager": {
+      "active": true,
+      "attrPath": "legacyPackages.x86_64-linux.nvimpager",
+      "originalUrl": "flake:unstable",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/z4006v5rmmyjjkvb8jky58vg9c28gpnw-nvimpager-0.13.0"
+      ],
+      "url": "path:/nix/store/dbg8dsy231ckdqdz6hjwzmp9cfa6bfqf-source?lastModified=1742578646&narHash=sha256-GiQ40ndXRnmmbDZvuv762vS%2Bgew1uDpFwOfgJ8tLiEs%3D&rev=94c4dbe77c0740ebba36c173672ca15a7926c993"
+    },
+    "obs-studio": {
+      "active": true,
+      "attrPath": "legacyPackages.x86_64-linux.obs-studio",
+      "originalUrl": "flake:unstable",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/dblp3hnn7gvmppa9av457wn94d9g8q46-obs-studio-31.0.2"
+      ],
+      "url": "path:/nix/store/dbg8dsy231ckdqdz6hjwzmp9cfa6bfqf-source?lastModified=1742578646&narHash=sha256-GiQ40ndXRnmmbDZvuv762vS%2Bgew1uDpFwOfgJ8tLiEs%3D&rev=94c4dbe77c0740ebba36c173672ca15a7926c993"
+    },
+    "pgadmin4-desktopmode": {
+      "active": true,
+      "attrPath": "legacyPackages.x86_64-linux.pgadmin4-desktopmode",
+      "originalUrl": "flake:unstable",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/m1vcmjv6b0md0bh3rg5ps685a4phhczx-pgadmin-9.1"
+      ],
+      "url": "path:/nix/store/dbg8dsy231ckdqdz6hjwzmp9cfa6bfqf-source?lastModified=1742578646&narHash=sha256-GiQ40ndXRnmmbDZvuv762vS%2Bgew1uDpFwOfgJ8tLiEs%3D&rev=94c4dbe77c0740ebba36c173672ca15a7926c993"
+    },
+    "pi": {
+      "active": true,
+      "attrPath": "packages.x86_64-linux.pi",
+      "originalUrl": "github:numtide/llm-agents.nix",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/h27rjbijzailqyynvnrjq0jq9zpan72z-pi-1.10.0"
+      ],
+      "url": "github:numtide/llm-agents.nix/9a7d0a883d1da85d420eb58839fba7b857b213c7?narHash=sha256-Ok2HCXOsiHl3UUceh8AZQFVYEk6N9x%2BXtvEjAAg00S4%3D"
+    },
+    "process-compose": {
+      "active": true,
+      "attrPath": "legacyPackages.x86_64-linux.process-compose",
+      "originalUrl": "flake:unstable",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/4fv3nllzyzpab16kkl7jk0k4l6kwsvqy-process-compose-1.46.0"
+      ],
+      "url": "path:/nix/store/dbg8dsy231ckdqdz6hjwzmp9cfa6bfqf-source?lastModified=1742578646&narHash=sha256-GiQ40ndXRnmmbDZvuv762vS%2Bgew1uDpFwOfgJ8tLiEs%3D&rev=94c4dbe77c0740ebba36c173672ca15a7926c993"
+    },
+    "roccat-tools": {
+      "active": true,
+      "attrPath": "legacyPackages.x86_64-linux.roccat-tools",
+      "originalUrl": "flake:unstable",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/bpksh1mqzz5c60h97w9ppmql64sl6sin-roccat-tools-5.9.0"
+      ],
+      "url": "path:/nix/store/dbg8dsy231ckdqdz6hjwzmp9cfa6bfqf-source?lastModified=1742578646&narHash=sha256-GiQ40ndXRnmmbDZvuv762vS%2Bgew1uDpFwOfgJ8tLiEs%3D&rev=94c4dbe77c0740ebba36c173672ca15a7926c993"
+    },
+    "usbimager": {
+      "active": true,
+      "attrPath": "legacyPackages.x86_64-linux.usbimager",
+      "originalUrl": "flake:unstable",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/flyvaw5yz35m69sv30yf1da5h5yqylls-usbimager-1.0.10"
+      ],
+      "url": "path:/nix/store/dbg8dsy231ckdqdz6hjwzmp9cfa6bfqf-source?lastModified=1742578646&narHash=sha256-GiQ40ndXRnmmbDZvuv762vS%2Bgew1uDpFwOfgJ8tLiEs%3D&rev=94c4dbe77c0740ebba36c173672ca15a7926c993"
+    },
+    "vokoscreen-ng": {
+      "active": true,
+      "attrPath": "legacyPackages.x86_64-linux.vokoscreen-ng",
+      "originalUrl": "flake:unstable",
+      "outputs": null,
+      "priority": 5,
+      "storePaths": [
+        "/nix/store/5ga8gkvcmjl8hnyw9whj2xcllhd48bfr-vokoscreen-ng-4.4.0"
+      ],
+      "url": "path:/nix/store/dbg8dsy231ckdqdz6hjwzmp9cfa6bfqf-source?lastModified=1742578646&narHash=sha256-GiQ40ndXRnmmbDZvuv762vS%2Bgew1uDpFwOfgJ8tLiEs%3D&rev=94c4dbe77c0740ebba36c173672ca15a7926c993"
+    }
+  },
+  "version": 3
+}
