@@ -63,6 +63,10 @@
     # (i.e., system won't boot/switch into graphical mode when booting)
     open = false;
 
+    # GeForce GTX 1060 (Pascal): NVIDIA dropped Maxwell/Pascal/Volta after the 580 branch,
+    # so the default driver no longer supports it. legacy_580 is maintained until Aug 2028.
+    package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+
     # this one (535) fixes my crash after resume-from-suspend! :tada:
     # See:
     # https://github.com/NixOS/nixpkgs/blob/feb2849fdeb70028c70d73b848214b00d324a497/pkgs/os-specific/linux/nvidia-x11/default.nix#L108-L119
@@ -72,9 +76,8 @@
     # Let's try stable/whatever the default is again..
     # package = config.boot.kernelPackages.nvidiaPackages.legacy_535;
 
-    # prevents screen tearing, but might ("drastically") impair performance
-    # see https://nixos.wiki/wiki/Nvidia#Screen_Tearing_Issues
-    forceFullCompositionPipeline = true;
+    # X11-only (screen tearing fix), so it had no effect anymore on Wayland:
+    # forceFullCompositionPipeline = true;
   };
 
   # nvidia let's go
@@ -104,15 +107,6 @@
   };
 
   swapDevices = [ { device = "/dev/disk/by-uuid/3d2fa5e1-f9f8-468e-a5e1-0bd0942a3c04"; } ];
-
-  # Does (currently) not work with _latest-kernel
-  # virtualisation.virtualbox.guest.enable = true;
-
-  # not required to circumvent the timeout at boot, but when running `nixos-rebuild switch`
-  systemd.units."dev-vboxguest.device".text = ''
-    [Unit]
-    ConditionVirtualization=oracle
-  '';
 
   hardware.cpu.intel.updateMicrocode = true;
 

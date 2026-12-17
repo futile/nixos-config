@@ -1,0 +1,41 @@
+{
+  "defaultModel": "claude-opus-5-5",
+  "defaultThinkingLevel": "high",
+  "defaultProvider": "anthropic",
+  "theme": "light/dark",
+  "packages": [
+    "npm:pi-mcp-adapter",
+    "npm:@juicesharp/rpiv-web-tools",
+    "git:github.com/futile/pi-statusline@0d8add9cc8fb34540fd1b49c407ad03d50f12ef0",
+    "git:github.com/DietrichGebert/ponytail",
+    "git:github.com/fdietze/pi-session-name",
+    "git:github.com/fdietze/pi-question",
+    "git:github.com/fdietze/pi-peer-messages",
+    "~/.pi/agent/packages/pi-codex-image-gen",
+    "~/.pi/agent/packages/pi-claude-auth"
+  ],
+  "defaultTools": [
+    "+send_peer_message",
+    "+codemode"
+  ],
+  "steeringMode": "all",
+  "terminal": {
+    "showTerminalProgress": true
+  },
+  "hideThinkingBlock": false,
+  "followUpMode": "all",
+  "tuiMode": "fullscreen",
+  "enabledModels": [
+    "anthropic/claude-opus-5-5",
+    "anthropic/claude-sonnet-5-5",
+    "anthropic/claude-fable-5-2",
+    "openai/gpt-6.3-astra"
+  ],
+  "extensions": [
+    "-builtin:mcp"
+  ],
+  "cacheWarming": "idle",
+  "doubleEscapeAction": "none",
+  "treeFilterMode": "default",
+  "fullscreenExitOutput": "resume-hint"
+}

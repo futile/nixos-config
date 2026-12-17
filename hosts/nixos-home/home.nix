@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   flake-inputs,
   thisFlakePath,
@@ -22,14 +23,19 @@ in
       # "${home-modules}/gitbutler.nix" # always builds from scratch, too annoying
       "${home-modules}/jj.nix"
       "${home-modules}/agents.nix"
-      "${home-modules}/codex.nix"
+      # Pi itself is installed with `nix profile`; this links its config.
+      "${home-modules}/pi.nix"
+      "${home-modules}/dev-tools.nix"
       "${home-modules}/nix-profile-snapshot.nix"
+      "${home-modules}/keepassxc.nix"
       "${home-modules}/fish.nix"
       "${home-modules}/nushell.nix"
       "${home-modules}/desktop-common.nix"
       "${home-modules}/desktop-gdrive.nix"
       "${home-modules}/signal-desktop.nix"
       "${home-modules}/halloy.nix"
+      "${home-modules}/gammastep.nix"
+      "${home-modules}/niri.nix"
       "${home-modules}/vivaldi.nix"
       "${home-modules}/firefox.nix"
       "${home-modules}/zoom.nix"
@@ -38,8 +44,10 @@ in
       # "${home-modules}/doom-emacs.nix"
       "${home-modules}/nvim-lazy.nix"
       "${home-modules}/sbt.nix"
+      "${home-modules}/zellij.nix"
       "${home-modules}/yazi.nix"
       "${home-modules}/mpv.nix"
+      "${home-modules}/vscode.nix"
       # caused rebuilding..
       # "${home-modules}/zed-editor.nix"
     ];
@@ -65,13 +73,7 @@ in
           slack
           # element-desktop # known bug: https://github.com/NixOS/nixpkgs/issues/120228 # don't use it currently
 
-          # rust tools
-          rustup
-          cargo-edit
-          cargo-nextest
-          # conflicts with rustup, probably provided by rustup now? -- yes, but
-          # the nixos version can be newer, so might be nice instead :)
-          # rust-analyzer
+          # rust tools: see home-modules/dev-tools.nix
 
           # misc
           # texlive.combined.scheme-full
@@ -100,39 +102,20 @@ in
     watchPath = "/nix/var/nix/profiles/per-user/${config.home.username}";
   };
 
-  # see also system's 'default.nix'
-  # alternative I could use (only saw this later): https://gist.github.com/LnL7/ff53b4d209ff363b0d5b60c918147f4d
-  systemd.user.services.x11-custom-auto-key-repeat = {
-    Unit = {
-      Description = "Change auto-repeat settings";
-      PartOf = [ "graphical-session.target" ];
-    };
+  my.pi = {
+    enable = true;
+    settingsJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-home/settings.json";
+    mcpAdapterJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-home/mcp-adapter.json";
+  };
 
-    Service = {
-      Type = "oneshot";
-      ExecStart =
-        let
-          script-name = "run-xset-script";
-          script-pkg = pkgs.writeShellApplication {
-            name = script-name;
+  # Keep the profile where it is (home.stateVersion < 26.05 default). To adopt the XDG path,
+  # move ~/.mozilla/firefox to ~/.config/mozilla/firefox and set the path as on nixos-work.
+  programs.firefox.configPath = ".mozilla/firefox";
 
-            text = ''
-              set -euo pipefail
-              set -o xtrace
-
-              xset r rate 150 30
-            '';
-
-            # not even required, but here for reference :)
-            # runtimeInputs = [ pkgs.xlibs.xset ];
-          };
-        in
-        "${script-pkg}/bin/${script-name}";
-      RemainAfterExit = true;
-    };
-
-    Install = {
-      WantedBy = [ "graphical-session.target" ];
-    };
+  # GNOME is Wayland-only now, so the old `xset r rate 150 30` service is gone.
+  # niri sets its own repeat in dotfiles/niri/config.kdl.
+  dconf.settings."org/gnome/desktop/peripherals/keyboard" = {
+    delay = lib.hm.gvariant.mkUint32 150;
+    repeat-interval = lib.hm.gvariant.mkUint32 33; # ~30/s
   };
 }

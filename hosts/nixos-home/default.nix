@@ -40,6 +40,18 @@ in
       # ausweisapp
       "${modules}/ausweisapp.nix"
 
+      # geoclue2; location provider for gammastep
+      "${modules}/geoclue2.nix"
+
+      # loopback-only web search backend for Pi
+      "${modules}/searxng-local.nix"
+
+      # shared workstation extras (fwupd, below, nix-ld, wireshark, kache config, ...)
+      "${modules}/workstation.nix"
+
+      # niri + noctalia (GNOME stays as fallback session)
+      "${modules}/desktop-niri.nix"
+
       # user-configuration with home-manager
       "${modules}/home-manager.nix"
 
@@ -102,19 +114,7 @@ in
   networking = {
     hostId = "6adc5431"; # Just a unique ID (for ZFS)
     hostName = "nixos-home"; # Define your hostname.
-
-    # The global useDHCP flag is deprecated, therefore explicitly set to false here.
-    # Per-interface useDHCP will be mandatory in the future, so this generated config
-    # replicates the default behaviour.
-    useDHCP = false;
-
-    # Interface available when booting in VirtualBox
-    interfaces.enp0s3.useDHCP = true;
-
-    # Interface available when booting natively
-    interfaces.eno1.useDHCP = true;
-
-    # wireless.enable = true;  # Enables wireless support via wpa_supplicant.
+    # NetworkManager (modules/desktop-niri.nix) handles eno1 and wifi.
   };
 
   time = {
@@ -136,51 +136,21 @@ in
     # this causes recompilation, don't want/need it currently
     # boot.crashDump.enable = true;
 
-    # 2024-10-01 `latestCompatibleLinuxPackages` was deprecated, need to hardcode now..
-    # boot.kernelPackages = config.boot.zfs.package.latestCompatibleLinuxPackages;
-    # ... but 6.11 broken with zfs for now (:
-    kernelPackages = pkgs.linuxPackages_6_6;
+    # newest kernel the current ZFS supports (same as nixos-work)
+    kernelPackages = pkgs.lib.my.latestZfsCompatibleKernelPackages config.boot.zfs.package;
   };
 
-  systemd.units."sys-subsystem-net-devices-enp0s3.device".text = ''
-    [Unit]
-    ConditionVirtualization=oracle
-  '';
-  systemd.units."sys-subsystem-net-devices-eno1.device".text = ''
-    [Unit]
-    ConditionVirtualization=none
-  '';
-
-  # TODO: Remove this workaround when using the system again, it should no longer be needed.
-  # See https://github.com/NixOS/nixpkgs/issues/103746#issuecomment-3419081665
-
-  # NOTE: workaround to prevent auto-login from crashing, see https://github.com/NixOS/nixpkgs/issues/103746#issuecomment-945091229
-  systemd.services."getty@tty1".enable = false;
-  systemd.services."autovt@tty1".enable = false;
-
   # because we have encrypted ZFS, and thus already enter a password during boot
+  # (the old getty@tty1 workaround is no longer needed, see
+  # https://github.com/NixOS/nixpkgs/issues/103746#issuecomment-3419081665)
   services.displayManager.autoLogin = {
-    # needs the workaround from above to not break my graphical session, see https://github.com/NixOS/nixpkgs/issues/103746
     enable = true;
     user = "felix";
   };
 
-  # Enable the X11 windowing system.
-  services.xserver = {
-    enable = true;
-
-    # disabling this for now, not using it anyway.
-    # windowManager.qtile.enable = true;
-
-    # fast(er) key repeat
-    # seem not to work!
-    # See `nixos-home` for an x11-alternative using a systemd service to run `xset`.
-    # autoRepeatDelay = 150;
-    # autoRepeatInterval = 30;
-
-    # Enable touchpad support (enabled default in most desktopManager).
-    # libinput.enable = true;
-  };
+  # GNOME and niri are Wayland-only; X11 apps run through XWayland.
+  # Still needed for `services.xserver.videoDrivers` (nvidia, hardware-configuration.nix).
+  services.xserver.enable = true;
 
   # Enable gdm & GNOME 3 Desktop Environment.
   services.desktopManager = {
@@ -190,20 +160,9 @@ in
   services.displayManager = {
     gdm = {
       enable = true;
-      # We don't want wayland for now; e.g. screensharing doesn't work (well)
-      # 2026-06-01 wayland = .. not possible anymore, option is gone
-      # wayland = false;
-      # When we want wayland, we also want to run with nvidia.
-      # This requires some other options (`nixos-rebuild` will tell us which),
-      # so disable for now.
-      # nvidiaWayland = true;
+      # GNOME 50 removed the X11 session; key repeat is set via dconf in home.nix.
     };
   };
-
-  # try 34679 at making auto key repeat work..
-  services.xserver.displayManager.sessionCommands = ''
-    xset r rate 150 30
-  '';
 
   # enable cosmic desktop
   # services.desktopManager.cosmic.enable = true;
@@ -232,7 +191,7 @@ in
 
     # monitoring
     lm_sensors
-    nvtopPackages.full
+    nvtop
     cachix # just use cachix system-wide
 
     # vpn stuff
