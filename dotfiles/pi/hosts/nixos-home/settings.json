@@ -37,5 +37,11 @@
   "cacheWarming": "idle",
   "doubleEscapeAction": "none",
   "treeFilterMode": "default",
-  "fullscreenExitOutput": "resume-hint"
+  "fullscreenExitOutput": "resume-hint",
+  "lastChangelogVersion": "1.10.0",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
+    "{\"source\":\"~/.pi/agent/packages/pi-codex-image-gen\",\"scope\":\"user\"}": "0.3.5",
+    "{\"source\":\"~/.pi/agent/packages/pi-claude-auth\",\"scope\":\"user\"}": "0.4.0"
+  }
 }
