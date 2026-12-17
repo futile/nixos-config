@@ -4,12 +4,14 @@
   applyPatches,
   makeWrapper,
   callPackage,
-  python311,
+  python313,
   gtk3,
   gobject-introspection,
   libayatana-appindicator,
   wrapGAppsHook3,
-  serenaInput,
+  # Pinned here instead of a flake input: only fetched/evaluated when this package is used,
+  # so `nix flake update` and unrelated builds never touch Serena. Bump the rev to update.
+  serenaInput ? builtins.getFlake "github:oraios/serena/15c49a362957deeb31adacabe482ec1e32b1667c",
   editorTools ? [ ],
 }:
 
@@ -34,7 +36,8 @@ let
     sourcePreference = "wheel";
   };
 
-  python = python311;
+  # Not 3.11: Hydra no longer caches python311's pygobject3/pycairo, which forced local builds.
+  python = python313;
   pyprojectHacks = callPackage pyproject-nix.build.hacks { };
 
   pyprojectOverrides =

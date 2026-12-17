@@ -56,7 +56,6 @@ let
       };
       phinger-cursors-extended = final.callPackage ../custom-packages/phinger-cursors-extended.nix { };
       serena = final.callPackage ../custom-packages/serena-with-editor-tools.nix {
-        serenaInput = flake-inputs.serena;
         editorTools = final.lib.my.editorTools;
       };
       serena-custom = final.callPackage ../custom-packages/serena-custom.nix { };

@@ -138,11 +138,6 @@
       };
     };
 
-    serena = {
-      url = "github:oraios/serena/main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # cf-engineering-nixpkgs = {
     #   url = "git+ssh://git@bitbucket.cfdata.org/~terin/engineering-nixpkgs";
     #   inputs.nixpkgs.follows = "nixpkgs";
@@ -208,10 +203,8 @@
         phinger-cursors-extended =
           pkgsForSystem.callPackage ./custom-packages/phinger-cursors-extended.nix
             { };
-        serena = pkgsForSystem.callPackage ./custom-packages/serena-with-editor-tools.nix {
-          serenaInput = inputs.serena;
-          editorTools = import ./modules/editor-tools.nix pkgsForSystem;
-        };
+        # serena (custom-packages/serena-with-editor-tools.nix) is left out on purpose: it is
+        # currently unused, and `nix flake check` would fetch and evaluate its pinned flake.
         serena-custom = pkgsForSystem.callPackage ./custom-packages/serena-custom.nix {
           editorTools = import ./modules/editor-tools.nix pkgsForSystem;
         };
