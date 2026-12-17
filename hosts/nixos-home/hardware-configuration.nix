@@ -104,6 +104,11 @@
   fileSystems."/boot" = {
     device = "/dev/disk/by-uuid/C0AE-C552";
     fsType = "vfat";
+    # Keeps /boot/loader/random-seed private (systemd-boot warns when it is world-readable).
+    options = [
+      "fmask=0077"
+      "dmask=0077"
+    ];
   };
 
   swapDevices = [ { device = "/dev/disk/by-uuid/3d2fa5e1-f9f8-468e-a5e1-0bd0942a3c04"; } ];
