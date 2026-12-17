@@ -56,6 +56,8 @@ require("lazy").setup({
     path = "~/gits/nvim-lazy-dev-plugins",
   },
   install = { colorscheme = { "tokyonight", "habamax" } },
+  -- no plugin needs luarocks; silences the hererocks/luarocks health errors
+  rocks = { enabled = false },
   checker = {
     -- automatically check for plugin updates
     enabled = true,

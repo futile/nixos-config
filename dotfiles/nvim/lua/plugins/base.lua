@@ -225,6 +225,8 @@ return {
     -- https://github.com/folke/snacks.nvim/issues/164
     opts_extend = { "gitbrowse.remote_patterns" },
     opts = {
+      -- set by the nix neovim wrapper (home-modules/nvim-lazy.nix); nil falls back to snacks' default lookup
+      picker = { db = { sqlite3_path = vim.env.SNACKS_SQLITE3_PATH } },
       gitbrowse = {
         ---@diagnostic disable-next-line: unused-local
         config = function(opts, defaults)

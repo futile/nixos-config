@@ -45,6 +45,13 @@ in
 
     # 2026-04-21 See https://github.com/nix-community/home-manager/commit/565e5349208fe7d0831ef959103c9bafbeac0681
     sideloadInitLua = true;
+
+    # snacks.picker loads sqlite via LuaJIT ffi for frecency/history; read in `lua/plugins/base.lua`
+    extraWrapperArgs = [
+      "--set"
+      "SNACKS_SQLITE3_PATH"
+      "${pkgs.lib.getLib pkgs.sqlite}/lib/libsqlite3.so"
+    ];
   };
 
   home.packages = [
