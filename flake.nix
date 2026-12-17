@@ -237,10 +237,7 @@
             }:
             {
               nixpkgs.overlays = [
-                (_: _: {
-                  # override until https://nixpk.gs/pr-tracker.html?pr=356292 is in nixos-unstable
-                  neovide = flake-inputs.nixpkgs-pkgs-unstable.legacyPackages.${system}.neovide;
-                })
+                # example: (_: _: { foo = flake-inputs.nixpkgs-pkgs-unstable.legacyPackages.${system}.foo; })
               ];
             }
           )
