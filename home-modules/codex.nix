@@ -19,7 +19,7 @@ in
       # Keep the Codex CLI itself in `nix profile` for faster updates than nixpkgs/Home Manager.
 
       home.file.".codex/AGENTS.md".source =
-        config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/codex/AGENTS.md";
+        config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/agents/AGENTS.md";
       home.file.".codex/agents".source =
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/codex/agents";
     }

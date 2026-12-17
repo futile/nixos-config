@@ -61,7 +61,7 @@ Current `nixos-work` setup:
 This machine already has a Home Manager module for Codex at
 `home-modules/codex.nix`. It symlinks:
 
-- `~/.codex/AGENTS.md` from `dotfiles/codex/AGENTS.md`
+- `~/.codex/AGENTS.md` from `dotfiles/agents/AGENTS.md`
 - `~/.codex/agents` from `dotfiles/codex/agents`
 
 It intentionally does not symlink `~/.codex/config.toml`, because Codex writes
@@ -147,7 +147,7 @@ rtk cargo test
 rtk nix flake check
 ```
 
-`dotfiles/codex/AGENTS.md` now tells agents to prefer `rtk <command>` for noisy
+`dotfiles/agents/AGENTS.md` now tells agents to prefer `rtk <command>` for noisy
 shell commands when exact raw output is not needed. Do not add an RTK command
 rewriting hook yet. A hook that rewrites shell commands is less mature in Codex
 than it is in Claude Code; context-mode's own README notes that Codex
@@ -299,7 +299,7 @@ codebase-memory-mcp cli index_repository '{"repo_path": "/home/felix/nixos"}'
 codebase-memory-mcp cli search_graph '{"name_pattern": ".*Handler.*", "label": "Function"}'
 ```
 
-Codex instruction transfer belongs in `dotfiles/codex/AGENTS.md`, not in a
+Codex instruction transfer belongs in `dotfiles/agents/AGENTS.md`, not in a
 Claude `CLAUDE.md`. Suggested rule:
 
 ```md
@@ -356,7 +356,7 @@ project-selection behavior.
 ## Caveman
 
 Caveman is not part of the active setup. Its compression skill and pinned input
-were removed; the short `dotfiles/codex/AGENTS.md` is maintained directly.
+were removed; the short `dotfiles/agents/AGENTS.md` is maintained directly.
 
 ## Headroom
 
@@ -538,7 +538,7 @@ For Codex-managed config:
 
 - Keep `~/.codex/config.toml` machine-local for trusted project paths.
 - Add only hand-reviewed snippets to it.
-- Keep shared instructions in `dotfiles/codex/AGENTS.md`.
+- Keep shared instructions in `dotfiles/agents/AGENTS.md`.
 - General agent skills live under `~/.agents/skills`, managed by
   `home-modules/agents.nix`.
 - Codex-specific agents still live under `~/.codex/agents`, managed by
@@ -591,7 +591,7 @@ Completed:
 7. Added Serena first as a local custom package, then switched the active
    installation to upstream's `github:oraios/serena/main` flake while keeping
    the local package as `serena-custom`.
-8. Simplified `dotfiles/codex/AGENTS.md` and removed its source/generated
+8. Simplified `dotfiles/agents/AGENTS.md` and removed its source/generated
    compression workflow.
 
 Next patch set: keep observing RTK, context-mode, and CBM before considering

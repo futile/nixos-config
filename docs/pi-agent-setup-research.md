@@ -43,7 +43,7 @@ The initial setup was implemented on 2026-08-02:
 The recommended shape is:
 
 1. Add a reusable `home-modules/pi.nix` that manages Pi configuration files but does not install Pi.
-2. Point both `~/.codex/AGENTS.md` and `~/.pi/agent/AGENTS.md` at `dotfiles/codex/AGENTS.md`.
+2. Point both `~/.codex/AGENTS.md` and `~/.pi/agent/AGENTS.md` at `dotfiles/agents/AGENTS.md`.
 3. Continue using `~/.agents/skills` for skills shared by both harnesses.
 4. Use `pi-mcp-adapter` for DeepWiki, Serena, and codebase-memory-mcp.
 5. Exclude context-mode from the initial Pi package list and MCP configuration. The existing Nix-provided context-mode installation remains available to Codex; the Pi research below is retained for a possible later phase.
@@ -70,7 +70,7 @@ Installing a Pi package with `pi install npm:<package>` writes Pi's package list
 
 The current Home Manager module deliberately leaves the Codex executable in `nix profile` and manages only its configuration:
 
-- `home-modules/codex.nix` links `~/.codex/AGENTS.md` to `dotfiles/codex/AGENTS.md`;
+- `home-modules/codex.nix` links `~/.codex/AGENTS.md` to `dotfiles/agents/AGENTS.md`;
 - it links `~/.codex/agents` to `dotfiles/codex/agents`;
 - `hosts/nixos-work/home.nix` selects `dotfiles/codex/hosts/nixos-work/config.toml`;
 - the Codex MCP configuration currently contains DeepWiki, context-mode, Serena, and codebase-memory-mcp.
@@ -105,7 +105,7 @@ Codex agent TOML and Pi subagent Markdown should not be linked together automati
 
 ### Harness-specific global guidance
 
-Keep the single hand-maintained `dotfiles/codex/AGENTS.md` harness-neutral. Put
+Keep the single hand-maintained `dotfiles/agents/AGENTS.md` harness-neutral. Put
 harness-specific rules in supported Codex or Pi configuration rather than
 creating generated or filtered instruction variants. Restart the affected
 harness after changing its configuration; existing sessions and subagents may
@@ -367,7 +367,7 @@ Suggested managed files:
 
 | Destination | Source/behavior |
 | --- | --- |
-| `~/.pi/agent/AGENTS.md` | Out-of-store symlink to `dotfiles/codex/AGENTS.md` |
+| `~/.pi/agent/AGENTS.md` | Out-of-store symlink to `dotfiles/agents/AGENTS.md` |
 | `~/.pi/agent/settings.json` | Writable out-of-store symlink to `dotfiles/pi/hosts/nixos-work/settings.json` |
 | `~/.pi/agent/mcp.json` | Out-of-store symlink to `dotfiles/pi/hosts/nixos-work/mcp.json`, unless generated from Nix data |
 | `~/.pi/agent/extensions/subagents` | Store link from a pinned fdietze source; out-of-store during deliberate extension development |

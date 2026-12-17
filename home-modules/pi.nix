@@ -92,7 +92,7 @@ in
 
     home.file = {
       ".pi/agent/AGENTS.md".source =
-        config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/codex/AGENTS.md";
+        config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/agents/AGENTS.md";
 
       ".pi/agent/settings.json" = {
         source = config.lib.file.mkOutOfStoreSymlink cfg.settingsJson;

@@ -11,7 +11,7 @@ Pinned extensions were refreshed after Pi 1.6.1 (bead `nixos-h52`):
   The nudge disabling below still applies.
 - `pi-actor-subagents` is pinned to `7ace3f2`; all three patches were rebased.
   Upstream replaced the understanding+questions handshake with a backbrief,
-  and `dotfiles/codex/AGENTS.md` now describes it.
+  and `dotfiles/agents/AGENTS.md` now describes it.
 - `pi-codex-image-gen` is 0.3.3, which ships English UI text; the local
   translation patch is gone.
 - Child-extension pins in `home-modules/pi.nix` are `pi-mcp-adapter@7.0.1` and
@@ -36,7 +36,7 @@ nudge patch below are historical.
 
 The work-host Pi settings now use `openai` for the default provider and the
 Astra/Sol/Luna model allowlist after switching to the new ChatGPT OAuth login.
-The canonical routing guidance in `dotfiles/codex/AGENTS.md` likewise uses
+The canonical routing guidance in `dotfiles/agents/AGENTS.md` likewise uses
 `openai/gpt-6-luna` and `openai/gpt-6.1-sol`, with the existing reasoning levels
 unchanged. Both `~/.pi/agent/AGENTS.md` and `~/.codex/AGENTS.md` point to this
 shared file; no separate deployed instruction file needs editing. Start a new
@@ -348,7 +348,7 @@ still prompt guidance, not runtime enforcement. `/feed` was removed; panel
 input is now a real user turn. The panel is a focused bottom-half overlay
 rather than the old fullscreen UI, with revised keybindings.
 
-Update the tool names in `dotfiles/codex/AGENTS.md` and local patch prompts.
+Update the tool names in `dotfiles/agents/AGENTS.md` and local patch prompts.
 Preserve the independent-work wording and configured model-routing policy;
 neither has been upstreamed.
 
@@ -447,7 +447,7 @@ explicit child allowlist, where stable child labels are more useful.
 `patches/pi-live-linked-migration.patch` records the files changed while Pi
 was stopped for cutover. It changes only:
 
-- `dotfiles/codex/AGENTS.md`
+- `dotfiles/agents/AGENTS.md`
 - `dotfiles/pi/extensions/context-pressure/{index.ts,index.test.ts,policy.ts,policy.test.ts}`
 - `dotfiles/pi/hosts/nixos-work/settings.json`
 
