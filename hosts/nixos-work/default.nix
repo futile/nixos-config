@@ -49,6 +49,12 @@ in
       # loopback-only web search backend for Pi
       "${modules}/searxng-local.nix"
 
+      # shared workstation extras (fwupd, below, nix-ld, wireshark, kache config, ...)
+      "${modules}/workstation.nix"
+
+      # niri + noctalia (GNOME stays as fallback session)
+      "${modules}/desktop-niri.nix"
+
       # user-configuration with home-manager
       "${modules}/home-manager.nix"
 
@@ -65,7 +71,6 @@ in
     extraGroups = [
       "wheel"
       "docker"
-      "wireshark"
     ];
     shell = pkgs.fish;
   };
@@ -192,19 +197,8 @@ in
 
   # MGLRU thrashing protection: when the last second's working set no longer fits, OOM-kill
   # instead of evicting it (the default 0 let builds livelock the desktop, nixos-mhz).
-  # Builds raise their oom_score_adj (cargo-build-slice.nix), so they are the victims.
+  # Builds raise their oom_score_adj (custom-packages/cargo-build-slice.nix), so they are the victims.
   systemd.tmpfiles.rules = [ "w /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000" ];
-
-  # Records per-cgroup memory, pressure and swap; inspect a freeze with `below replay -t <time>`.
-  services.below = {
-    enable = true;
-    compression.enable = true;
-    retention.time = 14 * 24 * 3600;
-    retention.size = 4 * 1024 * 1024 * 1024;
-  };
-
-  # Builders do not preempt interactive tasks on wakeup (docs/nix-daemon-scheduling.md).
-  nix.daemonCPUSchedPolicy = "batch";
 
   # memory.low/memory.min only protect up to the ancestors' effective protection, so the
   # chain down to the user manager needs them for app.slice/session.slice (home.nix) to work.
@@ -233,8 +227,6 @@ in
   };
 
   services = {
-    fwupd.enable = true;
-
     # Enable the X11 windowing system.
     xserver = {
       enable = true;
@@ -277,8 +269,6 @@ in
         ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="1a2b", RUN+="${pkgs.usb-modeswitch}/bin/usb_modeswitch -v 0bda -p 1a2b --std-eject"
       '';
     };
-
-    blueman.enable = true;
 
     ollama = {
       # 2026-06-16 tried it out, but my GPU is so shit, no reason to keep this running (:
@@ -342,24 +332,8 @@ in
     # Enable hyprland
     # programs.hyprland.enable = true;
 
-    # Enable niri
-    niri.enable = true;
-
     # NOTE: required for `--allow-other` with rclone, see `home-modules/desktop-gdrive.nix`
     fuse.userAllowOther = true;
-
-    wireshark = {
-      enable = true;
-
-      # otherwise onli cli tools (tshark, etc.) are available
-      package = pkgs.wireshark;
-
-      # allow dumping network device traffic
-      dumpcap.enable = true;
-
-      # allow dumping usb device traffic
-      usbmon.enable = true;
-    };
 
     ccache = {
       enable = true;
@@ -367,9 +341,6 @@ in
         "linux" # build our kernel with ccache, as we have crashdump enabled, which requires compiling it ourselves
       ];
     };
-
-    # think it's nice together with nix-alien
-    nix-ld.enable = true;
   };
 
   my.rustSccache = {
@@ -378,21 +349,6 @@ in
       "llm-wiki"
     ];
   };
-
-  # kache host config: merges key by key with a project's .kache.toml, unlike
-  # ~/.config/kache/config.toml, which a project file replaces whole.
-  # Cleanup uses kache's defaults: orphaned targets go a day after their last build;
-  # the 30-day unused-unit cleanup keeps everything because /home is noatime.
-  # Primary checkouts' target/ still needs an occasional `cargo clean`.
-  environment.etc."kache/config.toml".text = ''
-    [cache]
-    local_max_size = "120GiB"
-    # Hermetic targets symlink OUT_DIR into ~/.cache/kache/out-dirs/v2/: `cargo clean`
-    # before building one without kache (KACHE_DISABLED=1 or RUSTC_WRAPPER=sccache).
-    build_script_hermetic = true
-    # Absolute path: also works where PATH lacks sccache.
-    fallback = "${pkgs.sccache}/bin/sccache"
-  '';
 
   # Since we run docker on an zfs partition
   virtualisation.docker.storageDriver = "zfs";
@@ -433,9 +389,6 @@ in
   # networking.firewall.allowedUDPPorts = [ ... ];
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
-
-  # Skip the NixOS manual and configuration.nix man page: ~1s of every rebuild's evaluation.
-  documentation.nixos.enable = false;
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions

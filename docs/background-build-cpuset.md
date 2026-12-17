@@ -8,7 +8,7 @@ reboot. Host: nixos-work. Related:
 ## Goal
 
 Keep one physical core free for interactive use while user builds run in
-`background-build.slice` (cargo wrapper from `hosts/nixos-work/cargo-build-slice.nix`, `sccache.service`).
+`background-build.slice` (cargo wrapper from `custom-packages/cargo-build-slice.nix`, `sccache.service`).
 Lift the restriction automatically while the session is idle, e.g. overnight builds,
 with noctalia's Caffeine left on. nix-daemon builds (`system.slice`) are out of scope.
 

@@ -35,7 +35,7 @@ Suggested if daemon builds cause lag: `daemonCPUSchedPolicy = "batch"` plus `CPU
 
 ## Cargo builds on nixos-work
 
-`hosts/nixos-work/cargo-build-slice.nix` wraps rustup's `cargo` so every cargo command runs
+`custom-packages/cargo-build-slice.nix` wraps rustup's `cargo` so every cargo command runs
 in the user unit `background-build.slice` (child of `background.slice`, `CPUWeight=30`);
 `sccache.service` runs there too. Its core reservation is described in
 [`background-build-cpuset.md`](background-build-cpuset.md). Programs started by `cargo run` get an env runner that

@@ -8,22 +8,6 @@
 }:
 let
   flakeRoot = flake-inputs.self.outPath;
-  # KeePassXC sometimes opens a normal window even with --minimized on Niri.
-  # Once the tray exists, closing that window follows KeePassXC's
-  # MinimizeOnClose/MinimizeToTray settings and leaves it running in the tray.
-  closeKeePassXCStartupWindow = pkgs.writeShellScript "close-keepassxc-startup-window" ''
-    sleep 1
-
-    window_id="$(
-      ${pkgs.niri}/bin/niri msg -j windows \
-        | ${pkgs.jq}/bin/jq -r 'map(select(.app_id == "org.keepassxc.KeePassXC")) | first | .id // empty'
-    )"
-
-    if [[ -n "$window_id" ]]; then
-      ${pkgs.niri}/bin/niri msg action close-window --id "$window_id"
-    fi
-  '';
-
   # background-build.slice leaves physical core 0 (SMT pair 0,1) to interactive work
   # and gets every CPU while the session is idle (docs/background-build-cpuset.md).
   buildCpusRestricted = "2-15";
@@ -31,14 +15,6 @@ let
     cpus:
     "/run/current-system/sw/bin/systemctl --user set-property --runtime background-build.slice AllowedCPUs=${cpus}";
   restrictBuildCpus = setBuildCpus buildCpusRestricted;
-
-  # Ships paired `kache` and `kache-engine`; take both from this one package.
-  kache = pkgs.nixpkgs-unstable.kache;
-  # kache hands uncached invocations to sccache ([cache] fallback in default.nix).
-  # To revert, set this back to "sccache".
-  # Profile path, not the store path: session variables reach running sessions only at the
-  # next login, so a store path would pin every new shell to the previous kache release.
-  rustcWrapper = "${config.home.profileDirectory}/bin/kache";
 in
 {
   imports =
@@ -55,10 +31,12 @@ in
       "${home-modules}/agents.nix"
       "${home-modules}/codex.nix"
       "${home-modules}/codex-token-optimization.nix"
+      "${home-modules}/dev-tools.nix"
       "${home-modules}/pi.nix"
       # "${home-modules}/serena.nix" # disabled 2026-12, see that file
       "${home-modules}/gascity.nix"
       "${home-modules}/nix-profile-snapshot.nix"
+      "${home-modules}/keepassxc.nix"
       "${home-modules}/fish.nix"
       "${home-modules}/nushell.nix"
       "${home-modules}/desktop-common.nix"
@@ -106,7 +84,6 @@ in
 
   xdg = {
     enable = true;
-    autostart.enable = true;
     configFile =
       let
         hyprland = "${config.home.homeDirectory}/nixos/dotfiles/hyprland";
@@ -126,17 +103,6 @@ in
           globinclude themes/noctalia.conf
         '';
 
-        # systemd-xdg-autostart-generator ignores KeePassXC's desktop-file
-        # tray/delay hints. Delay the generated unit until the shell tray is up,
-        # then close any initial window that KeePassXC still opens.
-        "systemd/user/app-org.keepassxc.KeePassXC@autostart.service.d/delay-start.conf".text = ''
-          [Service]
-          ExecStartPre=${pkgs.coreutils}/bin/sleep 7
-          ExecStart=
-          ExecStart=${config.programs.keepassxc.package}/bin/keepassxc --minimized
-          ExecStartPost=${closeKeePassXCStartupWindow}
-        '';
-
         # Keep desktop apps and the compositor in RAM while builds compete for memory.
         # Only effective up to the user@.service protection set in default.nix.
         # MemoryLow is best effort (fast build allocations breached it and swapped Firefox
@@ -151,13 +117,6 @@ in
           MemoryLow=1G
         '';
       };
-  };
-
-  programs.keepassxc = {
-    enable = true;
-    # Keep this disabled so KeePassXC can manage its own XDG autostart entry
-    # through the in-app startup setting.
-    autostart = false;
   };
 
   my.blenderMcp = {
@@ -180,7 +139,7 @@ in
   home = {
     packages =
       # bound packages
-      [ kache ]
+      [ ]
       ++
         # packages from stable
         (with pkgs; [
@@ -189,15 +148,9 @@ in
           gcc
           gdb
 
-          # 2026-06-25 I give in. _Everything_ seems to need this...
-          nodejs
-          # yarn/pnpm shims that use the version a project's `packageManager` pins; wins over nodejs's bundled corepack
-          (pkgs.lib.hiPrio corepack)
-
           # AI etc.
           # 2026-04-02 broken until https://nixpk.gs/pr-tracker.html?pr=505911
           # claude-code
-          my-custom-packages.mex
 
           # messengers
           telegram-desktop
@@ -224,17 +177,6 @@ in
           # }))
           # element-desktop # known bug: https://github.com/NixOS/nixpkgs/issues/120228
 
-          # rust tools
-          (pkgs.callPackage ./cargo-build-slice.nix { })
-          cargo-edit
-          cargo-nextest
-          cargo-binstall
-          cargo-cache
-          cargo-watch
-          cargo-dist
-          cargo-release
-          sccache
-
           # misc
           zellij
           # texlive.combined.scheme-full
@@ -254,17 +196,6 @@ in
           amdgpu_top
         ])
       ++
-        # packages from nixpkgs-unstable
-        (with pkgs.nixpkgs-unstable; [
-          # work/office tools
-          gridcraft # 2026-10-23 not yet cached, use to check: `nix path-info --store https://cache.nixos.org "$(nix eval --raw github:nixos/nixpkgs/nixpkgs-unstable#gridcraft.outPath)" &>/dev/null && echo cached || echo "not cached"`
-          wordcraft
-          soundcraft
-          deckcraft
-          pdfcraft
-          photocraft
-        ])
-      ++
         # packages from master
         (with pkgs.master; [ ])
       ++
@@ -280,11 +211,6 @@ in
 
     sessionVariables = {
       EDITOR = "nvim";
-
-      # can also put this into ~/.cargo/config.toml, but I don't have this on all systems atm.
-      # ref: https://github.com/mozilla/sccache?tab=readme-ov-file#usage
-      RUSTC_WRAPPER = rustcWrapper;
-      SCCACHE_CACHE_SIZE = "50G";
     };
 
     stateVersion = "22.11";
@@ -329,63 +255,6 @@ in
     };
 
     Install.WantedBy = [ "graphical-session.target" ];
-  };
-
-  systemd.user.services.sccache = {
-    Unit.Description = "sccache compiler cache";
-
-    Service = {
-      Type = "simple";
-      Slice = "background-build.slice";
-      ExecStart = "${pkgs.sccache}/bin/sccache";
-      Environment = [
-        "SCCACHE_START_SERVER=1"
-        "SCCACHE_NO_DAEMON=1"
-        "SCCACHE_IDLE_TIMEOUT=0"
-        "SCCACHE_DIR=${config.xdg.cacheHome}/sccache"
-        "SCCACHE_CACHE_SIZE=${config.home.sessionVariables.SCCACHE_CACHE_SIZE}"
-        # For hung compile requests (jobserver token leak, mozilla/sccache#2874, #2887), add
-        # SCCACHE_LOG=sccache=debug and SCCACHE_LOG_MILLIS=1; stderr goes to journald. Off by
-        # default: it was about a quarter of all journal lines.
-      ];
-      Restart = "on-failure";
-      RestartSec = "5s";
-    };
-
-    Install.WantedBy = [ "default.target" ];
-  };
-
-  # Started by the session, not by the first build (which would put the daemon in cargo's scope).
-  # The compilers it runs are spawned by the kache client and stay in cargo's scope.
-  systemd.user.services.kache = {
-    Unit.Description = "kache compiler cache daemon";
-
-    Service = {
-      Type = "simple";
-      Slice = "background-build.slice";
-      ExecStart = "${kache}/bin/kache daemon run";
-      Environment = [ "KACHE_LOG=kache=info" ];
-      Restart = "on-failure";
-      RestartSec = "5s";
-    };
-
-    Install.WantedBy = [ "default.target" ];
-  };
-
-  # Writes back jobserver tokens leaked when sccache kills a compile mid-flight (nixos-32i).
-  systemd.user.services.sccache-token-guard = {
-    Unit = {
-      Description = "Refill sccache jobserver tokens leaked by killed compiles";
-      After = [ "sccache.service" ];
-    };
-
-    Service = {
-      ExecStart = "${pkgs.python3}/bin/python3 -u ${../../bin/sccache-token-guard} /sys/fs/cgroup/user.slice/user-%U.slice/user@%U.service/background.slice/background-build.slice/sccache.service";
-      Restart = "on-failure";
-      RestartSec = "5s";
-    };
-
-    Install.WantedBy = [ "default.target" ];
   };
 
   my.nixProfileSnapshot = {

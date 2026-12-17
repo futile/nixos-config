@@ -15,6 +15,15 @@
         python3 # just for a quick shell, math etc.
         pdfarranger # create PDF file from multiple images/PDFs (very nice!!)
 
+        # office apps (replaced LibreOffice). gridcraft: 2026-10-23 not yet cached, use to check:
+        # `nix path-info --store https://cache.nixos.org "$(nix eval --raw github:nixos/nixpkgs/nixpkgs-unstable#gridcraft.outPath)" &>/dev/null && echo cached || echo "not cached"`
+        nixpkgs-unstable.gridcraft
+        nixpkgs-unstable.wordcraft
+        nixpkgs-unstable.soundcraft
+        nixpkgs-unstable.deckcraft
+        nixpkgs-unstable.pdfcraft
+        nixpkgs-unstable.photocraft
+
         # music/sound/video
         spotify
         pavucontrol

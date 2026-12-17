@@ -253,33 +253,6 @@
           # "draw the rest of the owl"
           ./hosts/nixos-work
 
-          # noctalia module to add the package
-          (
-            {
-              config,
-              lib,
-              flake-inputs,
-              system,
-              ...
-            }:
-            {
-              # required by noctalia, see https://docs.noctalia.dev/getting-started/nixos/#_top
-              networking.networkmanager.enable = true;
-              hardware.bluetooth.enable = true;
-              services.upower.enable = true;
-
-              services.tuned.enable = true;
-              # need to force this off so noctalia can get its `tuned`
-              services.auto-cpufreq.enable = lib.mkForce false;
-              services.tlp.enable = false;
-
-              # for calendar support, see https://docs.noctalia.dev/getting-started/nixos/#calendar-events-support
-              services.gnome.evolution-data-server.enable = true;
-
-              environment.systemPackages = [ flake-inputs.noctalia.packages.${system}.default ];
-            }
-          )
-
           # use wezterm from git, because unstable currently fails to start on wayland
           # (
           #   {
