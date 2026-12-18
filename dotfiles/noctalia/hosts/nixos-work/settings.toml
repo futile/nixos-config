@@ -1,0 +1,4 @@
+config_version = 20
+
+[theme]
+mode = "light"

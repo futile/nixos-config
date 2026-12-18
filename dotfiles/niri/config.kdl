@@ -692,3 +692,7 @@ binds {
 }
 
 include "noctalia.kdl" optional=true
+
+// Per-host overrides (e.g. keyboard layouts), linked by home-modules/niri.nix.
+// Keep this last: includes override everything set before them.
+include "host.kdl" optional=true

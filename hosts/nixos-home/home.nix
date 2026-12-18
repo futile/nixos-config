@@ -36,6 +36,7 @@ in
       "${home-modules}/halloy.nix"
       "${home-modules}/gammastep.nix"
       "${home-modules}/niri.nix"
+      "${home-modules}/noctalia.nix"
       "${home-modules}/vivaldi.nix"
       "${home-modules}/firefox.nix"
       "${home-modules}/zoom.nix"
@@ -101,6 +102,9 @@ in
     hostName = "nixos-home";
     watchPath = "/nix/var/nix/profiles/per-user/${config.home.username}";
   };
+
+  my.noctalia.hostDir = "${thisFlakePath}/dotfiles/noctalia/hosts/nixos-home";
+  my.niri.hostConfig = "${thisFlakePath}/dotfiles/niri/hosts/nixos-home.kdl";
 
   my.pi = {
     enable = true;

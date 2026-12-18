@@ -19,8 +19,6 @@
       config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/kitty/notifications.py";
     configFile."kitty/codex-noctalia-watcher.py".source =
       config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/kitty/codex-noctalia-watcher.py";
-    configFile."kitty/noctalia.conf.template".source =
-      config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/kitty/noctalia.conf.template";
     configFile."kitty/themes/lume.conf".source = flake-inputs.lume-theme + "/terminals/kitty/lume.conf";
   };
 }

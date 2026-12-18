@@ -7,8 +7,8 @@ __pycache__/
 # not really useful to keep this synced, it changes all the time anyway
 /dotfiles/nvim/lazy-lock.json
 
-# Noctalia regenerates these colors when the theme changes.
-/dotfiles/niri/noctalia.kdl
+# Noctalia's temp file while writing GUI settings through the symlink.
+/dotfiles/noctalia/hosts/*/settings.toml.tmp
 
 # Beads / Dolt files (added by bd init)
 .dolt/

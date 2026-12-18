@@ -1,29 +1,5 @@
-config_version = 14
-
-[bar.default]
-end = [
-  "tray",
-  "screenshot",
-  "notifications",
-  "clipboard",
-  "network",
-  "bluetooth",
-  "volume",
-  "battery",
-  "theme_mode",
-  "control-center",
-  "session",
-]
-start = [
-  "launcher",
-  "workspaces",
-  "sysmon_cpu",
-  "sysmon_temp",
-  "sysmon_ram",
-  "sysmon_disk",
-  "media",
-]
-widget_spacing = 8
+# nixos-work Noctalia settings, linked as ~/.config/noctalia/50-host.toml.
+# Shared defaults: dotfiles/noctalia/shared.toml. GUI overrides: settings.toml here.
 
 [battery.device."/org/freedesktop/UPower/devices/keyboard_dev_CA_05_C8_20_26_20"]
 warning_threshold = 20
@@ -34,9 +10,6 @@ enabled = true
 [calendar.account.100308131219676775770]
 name = "Felix Rath (yahoo+gmail)"
 type = "google"
-
-[control_center]
-sidebar = "full"
 
 [desktop_widgets]
 enabled = false
@@ -49,15 +22,6 @@ major_interval = 4
 visible = true
 
 [desktop_widgets.widget]
-
-[hot_corners]
-enabled = true
-
-[hot_corners.top_left]
-action = "launcher"
-
-[location]
-auto_locate = true
 
 [lockscreen_widgets]
 enabled = false
@@ -126,18 +90,8 @@ show_weather = true
 [notification]
 blacklist = ["Razer"]
 
-[osd.kinds]
-media = false
-
 [shell]
-polkit_agent = true
 telemetry_enabled = true
-
-[shell.panel]
-open_near_click_control_center = true
-
-[shell.launcher.providers.session]
-global = true
 
 [theme]
 builtin = "Rosé Pine"
@@ -145,27 +99,6 @@ community_palette = "Oxocarbon"
 mode = "dark"
 source = "builtin"
 wallpaper_scheme = "m3-content"
-
-[theme.templates]
-builtin_ids = [
-  "btop",
-  "gtk3",
-  "gtk4",
-  "kcolorscheme",
-  "kitty",
-  "niri",
-  "qt",
-  "wezterm",
-]
-community_ids = [
-  "discord",
-  "telegram",
-  "obsidian",
-  "vscode",
-  "steam",
-  "rofi",
-  "yazi",
-]
 
 [wallpaper]
 directory = "/home/felix/Pictures/Wallpapers"
@@ -181,55 +114,3 @@ path = "/home/felix/Pictures/Wallpapers/ff-stellar-spacecraft-journey-galaxy-sce
 
 [wallpaper.monitors.eDP-1]
 path = "/home/felix/Pictures/Wallpapers/ff-stellar-spacecraft-journey-galaxy-scene-desktop-wallpaper-4k.jpg"
-
-[widget.clipboard]
-capsule = true
-
-[widget.clock]
-format = "{:%Y-%m-%d} | {:%B %d} | {:%H:%M}"
-
-[widget.control-center]
-capsule = true
-
-[widget.launcher]
-glyph = "rocket"
-
-[widget.network]
-show_label = false
-
-[widget.notifications]
-capsule = true
-
-[widget.screenshot]
-capsule = true
-
-[widget.session]
-capsule = true
-
-[widget.sysmon]
-show_value = false
-stat = "cpu_temp"
-
-[widget.sysmon_cpu]
-show_value = false
-type = "sysmon"
-
-[widget.sysmon_disk]
-stat = "disk_used_pct"
-type = "sysmon"
-
-[widget.sysmon_ram]
-show_value = false
-stat = "ram_pct"
-type = "sysmon"
-
-[widget.sysmon_temp]
-show_value = false
-stat = "cpu_temp"
-type = "sysmon"
-
-[widget.theme_mode]
-capsule = true
-
-[widget.volume]
-capsule = true

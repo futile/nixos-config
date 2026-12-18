@@ -50,6 +50,7 @@ in
 
       "${home-modules}/gammastep.nix"
       "${home-modules}/niri.nix"
+      "${home-modules}/noctalia.nix"
 
       # > VA-API is enabled by default for Intel GPUs [10] if you are using Firefox 115 or a later version. For other GPUs, set media.ffmpeg.vaapi.enabled to true in about:config.
       # from https://wiki.archlinux.org/title/Firefox#Hardware_video_acceleration
@@ -72,6 +73,9 @@ in
     ];
 
   my.codex.configToml = "${thisFlakePath}/dotfiles/codex/hosts/nixos-work/config.toml";
+  my.noctalia.hostDir = "${thisFlakePath}/dotfiles/noctalia/hosts/nixos-work";
+  my.niri.hostConfig = "${thisFlakePath}/dotfiles/niri/hosts/nixos-work.kdl";
+
   my.pi = {
     enable = true;
     settingsJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-work/settings.json";
@@ -87,21 +91,9 @@ in
     configFile =
       let
         hyprland = "${config.home.homeDirectory}/nixos/dotfiles/hyprland";
-        noctalia = "${config.home.homeDirectory}/nixos/dotfiles/noctalia/nixos-work";
       in
       {
         "hypr/local.conf".source = config.lib.file.mkOutOfStoreSymlink "${hyprland}/local.conf";
-
-        # don't symlink this, it changes whenever light/dark mode changes etc.
-        # "noctalia/colors.json".source = config.lib.file.mkOutOfStoreSymlink "${noctalia}/colors.json";
-
-        "noctalia/config.toml".source = config.lib.file.mkOutOfStoreSymlink "${noctalia}/config.toml";
-        "noctalia/notification-rules.json".source =
-          config.lib.file.mkOutOfStoreSymlink "${noctalia}/notification-rules.json";
-        "kitty/theme.conf".text = pkgs.lib.mkForce ''
-          include themes/lume.conf
-          globinclude themes/noctalia.conf
-        '';
 
         # Keep desktop apps and the compositor in RAM while builds compete for memory.
         # Only effective up to the user@.service protection set in default.nix.

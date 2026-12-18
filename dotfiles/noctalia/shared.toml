@@ -1,0 +1,157 @@
+# Noctalia defaults for every host, linked as ~/.config/noctalia/00-shared.toml
+# by home-modules/noctalia.nix. The host file (50-host.toml) and the GUI's
+# settings.toml are loaded after this and win. Tables merge key by key, but a
+# list (e.g. bar.default.end, community_ids) is replaced whole by a later layer.
+
+[bar.default]
+start = [
+  "launcher",
+  "workspaces",
+  "sysmon_cpu",
+  "sysmon_temp",
+  "sysmon_ram",
+  "sysmon_disk",
+  "media",
+]
+center = ["clock", "spacer_2", "weather"]
+end = [
+  "tray",
+  "screenshot",
+  "notifications",
+  "clipboard",
+  "network",
+  "bluetooth",
+  "volume",
+  "battery",
+  "keyboard_layout",
+  "theme_mode",
+  "control-center",
+  "session",
+]
+widget_spacing = 8
+radius = 0
+margin_ends = 0
+concave_edge_corners = false
+
+[control_center]
+sidebar = "full"
+
+[hot_corners]
+enabled = true
+
+[hot_corners.top_left]
+action = "launcher"
+
+[location]
+auto_locate = true
+
+[osd.kinds]
+media = false
+
+[shell]
+polkit_agent = true
+
+[shell.keyboard_layout.custom_labels]
+"English (US)" = "US"
+"German (Neo 2)" = "Neo"
+"German (no dead keys)" = "De"
+
+[shell.launcher]
+app_grid = true
+
+[shell.launcher.providers.session]
+global = true
+
+[shell.panel]
+open_near_click_control_center = true
+
+[theme.templates]
+builtin_ids = [
+  "btop",
+  "gtk3",
+  "gtk4",
+  "kcolorscheme",
+  "kitty",
+  "niri",
+  "qt",
+  "wezterm",
+]
+community_ids = [
+  "discord",
+  "telegram",
+  "vscode",
+  "steam",
+  "rofi",
+  "yazi",
+  "zellij",
+]
+
+[widget.clipboard]
+capsule = true
+
+[widget.clock]
+format = "{:%Y-%m-%d} | {:%B %d} | {:%H:%M}"
+
+[widget.control-center]
+capsule = true
+
+[widget.keyboard_layout]
+display = "full"
+
+[widget.launcher]
+glyph = "rocket"
+
+[widget.media.actions]
+scroll_down = "media next"
+scroll_up = "media previous"
+
+[widget.network]
+show_label = false
+
+[widget.notifications]
+capsule = true
+
+[widget.screenshot]
+capsule = true
+
+[widget.session]
+capsule = true
+
+[widget.spacer_2]
+type = "spacer"
+length = 10
+capsule_border = "primary"
+capsule_fill = "secondary"
+capsule_foreground = "tertiary"
+capsule_radius = 12
+
+[widget.sysmon]
+show_value = false
+stat = "cpu_temp"
+
+[widget.sysmon_cpu]
+show_value = false
+type = "sysmon"
+
+[widget.sysmon_disk]
+stat = "disk_used_pct"
+type = "sysmon"
+
+[widget.sysmon_ram]
+show_value = false
+stat = "ram_pct"
+type = "sysmon"
+
+[widget.sysmon_temp]
+show_value = false
+stat = "cpu_temp"
+type = "sysmon"
+
+[widget.theme_mode]
+capsule = true
+
+[widget.volume]
+capsule = true
+
+[widget.weather]
+show_condition = false

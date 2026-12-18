@@ -154,15 +154,12 @@ require_text_block_contains() {
 
 kitty_module="home-modules/kitty.nix"
 kitty_conf="dotfiles/kitty/kitty.conf"
-kitty_template="dotfiles/kitty/noctalia.conf.template"
 home_host="hosts/nixos-home/home.nix"
 work_host="hosts/nixos-work/home.nix"
-noctalia_templates="dotfiles/noctalia/nixos-work/user-templates.toml"
 niri_config="dotfiles/niri/config.kdl"
 
 kitty_module_exists=0
 kitty_conf_exists=0
-kitty_template_exists=0
 
 if require_file "${kitty_module}"; then
   kitty_module_exists=1
@@ -170,10 +167,6 @@ fi
 
 if require_file "${kitty_conf}"; then
   kitty_conf_exists=1
-fi
-
-if require_file "${kitty_template}"; then
-  kitty_template_exists=1
 fi
 
 require_fixed "${home_host}" '"${home-modules}/kitty.nix"' \
@@ -193,14 +186,10 @@ if (( kitty_module_exists )); then
     "${kitty_module} must install pkgs.kitty only on Linux"
   require_linux_block_contains "${kitty_module}" 'kitty/kitty.conf".source' \
     "${kitty_module} must symlink kitty/kitty.conf inside the Linux-only Kitty setup"
-  require_linux_block_contains "${kitty_module}" 'kitty/noctalia.conf.template".source' \
-    "${kitty_module} must symlink kitty/noctalia.conf.template inside the Linux-only Kitty setup"
   require_linux_block_contains "${kitty_module}" 'mkOutOfStoreSymlink' \
     "${kitty_module} must symlink Kitty config from the repo inside the Linux-only Kitty setup"
   require_linux_block_contains "${kitty_module}" 'dotfiles/kitty/kitty.conf' \
     "${kitty_module} must reference dotfiles/kitty/kitty.conf inside the Linux-only Kitty setup"
-  require_linux_block_contains "${kitty_module}" 'dotfiles/kitty/noctalia.conf.template' \
-    "${kitty_module} must reference dotfiles/kitty/noctalia.conf.template inside the Linux-only Kitty setup"
   require_linux_block_contains "${kitty_module}" 'kitty/themes/lume.conf".source' \
     "${kitty_module} must provide Lume as a normal Kitty theme"
   require_text_block_contains "${kitty_module}" '"kitty/theme.conf".text' 'include themes/lume.conf' \
@@ -218,18 +207,6 @@ if (( kitty_conf_exists )); then
     "${kitty_conf} must enable unfocused command-finish notifications"
   require_fixed "${kitty_conf}" 'include theme.conf' \
     "${kitty_conf} must include theme.conf"
-fi
-
-require_fixed "${work_host}" 'kitty/theme.conf' \
-  "${work_host} must override kitty/theme.conf"
-require_text_block_contains "${work_host}" '"kitty/theme.conf".text' 'include themes/lume.conf' \
-  "${work_host} Kitty theme override must include themes/lume.conf in xdg.configFile.\"kitty/theme.conf\""
-  require_text_block_contains "${work_host}" '"kitty/theme.conf".text' 'globinclude themes/noctalia.conf' \
-    "${work_host} Kitty theme override must globinclude themes/noctalia.conf in xdg.configFile.\"kitty/theme.conf\""
-
-if require_file "${noctalia_templates}"; then
-  require_no_regex "${noctalia_templates}" '^\[templates\.kitty\]' \
-    "${noctalia_templates} must use Noctalia's built-in Kitty template instead of a custom one"
 fi
 
 if require_file "${niri_config}"; then

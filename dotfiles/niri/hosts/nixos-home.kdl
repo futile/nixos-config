@@ -1,0 +1,11 @@
+// nixos-home overrides for dotfiles/niri/config.kdl (included last as host.kdl).
+
+input {
+    keyboard {
+        xkb {
+            // Neo is the default (first) layout here.
+            layout "de,de,us"
+            variant "neo,nodeadkeys,"
+        }
+    }
+}

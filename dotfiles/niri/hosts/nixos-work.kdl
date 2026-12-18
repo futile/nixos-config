@@ -1,0 +1,2 @@
+// nixos-work overrides for dotfiles/niri/config.kdl (included last as host.kdl).
+// Nothing yet: the shared config's keyboard layouts (US default) apply.
