@@ -48,6 +48,7 @@ These rules override conflicting skill guidance. Explicit user requests take pre
 - After checks pass, repeat or broaden them only for new changes, failures, or a specific unresolved concern.
 - When filtering build/test output through a pipe, preserve the command's exit status (`set -o pipefail` or `${PIPESTATUS[0]}`). After a rebuild, confirm the result is new (e.g. a changed `--print-out-paths` store path) before testing it; never treat an earlier output link as evidence for the current state.
 - Lead with the result. Use concise, plain language and useful file paths. Report verification and blockers, and state what was not observed live (only inferred from code or tests). Provide detailed analysis when asked; avoid stock phrases and unnecessary formatting.
+- Write technical explanations, and text I post upstream (issues, PR descriptions), in simplified technical English in the style of ASD-STE100: short sentences, one instruction or fact per sentence, active voice, common words with one meaning each.
 
 ## Context
 
