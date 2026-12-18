@@ -65,3 +65,16 @@ builtin = "Eldritch"
 custom_palette = "EldritchReadable"
 mode = "auto"
 source = "custom"
+
+# shared.toml's list plus lazyvim (nvim colourscheme); lists are replaced whole, not merged.
+[theme.templates]
+community_ids = [
+  "discord",
+  "telegram",
+  "vscode",
+  "steam",
+  "rofi",
+  "yazi",
+  "zellij",
+  "lazyvim",
+]
