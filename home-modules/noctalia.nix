@@ -26,6 +26,8 @@ in
     xdg.configFile."noctalia/50-host.toml".source = link "${cfg.hostDir}/config.toml";
     # Custom palettes, selected with [theme] source = "custom" and custom_palette = "<file name>".
     xdg.configFile."noctalia/palettes".source = link "${thisFlakePath}/dotfiles/noctalia/palettes";
+    # Local plugins ("local" source), enabled with [plugins] enabled = [ "<author>/<plugin>" ].
+    xdg.dataFile."noctalia/plugins".source = link "${thisFlakePath}/dotfiles/noctalia/plugins";
 
     # Noctalia writes GUI changes through this symlink into the repo. Keep its
     # `config_version` line: without it Noctalia re-runs all migrations on the file.

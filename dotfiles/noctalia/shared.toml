@@ -48,6 +48,10 @@ auto_locate = true
 [osd.kinds]
 media = false
 
+# Local plugins live in dotfiles/noctalia/plugins (linked to ~/.local/share/noctalia/plugins).
+[plugins]
+enabled = ["felix/theme_auto_reset"]
+
 [shell]
 polkit_agent = true
 

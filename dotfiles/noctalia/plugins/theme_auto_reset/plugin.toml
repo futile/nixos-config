@@ -1,0 +1,11 @@
+id = "felix/theme_auto_reset"
+name = "Theme auto reset"
+version = "1.0.0"
+plugin_api = 48 # onResume (sleep callbacks)
+author = "felix"
+icon = "sun-moon"
+description = "Resets a manually toggled theme mode back to auto at the next sunrise or sunset."
+
+[[service]]
+id = "service"
+entry = "service.luau"
