@@ -10,7 +10,6 @@
 let
   # swaylock but with fancy background-blurring effect
   swaylockPkg = pkgs.swaylock-effects;
-  sudoAskpassPkg = pkgs.lxqt.lxqt-openssh-askpass;
 in
 {
   options.my.niri.hostConfig = lib.mkOption {
@@ -54,7 +53,6 @@ in
         wlogout
         wl-clipboard
         networkmanagerapplet
-        sudoAskpassPkg
 
         # wallpaper stuff
         mpvpaper
@@ -88,7 +86,8 @@ in
       # 2026-07-04 need to apply this to individual apps or things go awry.
       # QT_QPA_PLATFORM = "xcb";
 
-      SUDO_ASKPASS = "${sudoAskpassPkg}/bin/lxqt-openssh-askpass";
+      # rofi dialog showing the caller's reason (SUDO_PROMPT) and the sudo command line.
+      SUDO_ASKPASS = "${thisFlakePath}/bin/sudo-askpass-rofi";
     };
 
     services.swayidle = {

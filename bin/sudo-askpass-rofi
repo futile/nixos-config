@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# sudo askpass (SUDO_ASKPASS): asks for the password in rofi and shows why it is needed.
+# Shows the prompt text, which a caller sets with SUDO_PROMPT or `sudo -p`, and the sudo
+# command line read from the parent process, so the caller cannot misstate what runs.
+set -euo pipefail
+
+escape() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' <<<"$1"; }
+
+prompt="${1:-Password}"
+prompt="${prompt%"${prompt##*[![:space:]]}"}"
+message="<b>$(escape "${prompt%:}")</b>"
+
+mapfile -d '' -t parent <"/proc/${PPID}/cmdline"
+if [[ "${parent[0]##*/}" == sudo ]]; then
+	parent[0]=sudo
+	message+=$'\n'"<tt>$(escape "$(printf '%q ' "${parent[@]}")")</tt>"
+fi
+
+# No list rows, only the message and the masked input; colours come from Noctalia's rofi template.
+exec "${SUDO_ASKPASS_ROFI_CMD:-rofi}" -dmenu -password -p Password -mesg "${message}" \
+	-theme noctalia -theme-str '
+		mainbox { children: [ message, inputbar ]; }
+		inputbar { children: [ prompt, entry ]; }
+		textbox { background-color: transparent; text-color: @fg; }
+		window { width: 50%; }' </dev/null
