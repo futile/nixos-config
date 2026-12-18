@@ -42,9 +42,8 @@ return {
         -- very very good
         -- opts.colorscheme = "lume"
 
-        -- trying out noctalia-generated colorscheme
+        -- auto-dark-mode (plugins/base.lua) switches between lume and rose-pine-dawn
         opts.colorscheme = "tokyonight"
-        require("noctalia-matugen").setup()
       elseif vim.g.neovide then
         -- colorscheme in neovide
 
@@ -80,18 +79,6 @@ return {
   -- -- Grouped Colorschemes below --
 
   -- these I haven't tried out/sorted yet
-
-  -- for noctalia-based nvim theming
-  -- https://docs.noctalia.dev/v4/theming/program-specific/neovim/
-  {
-    "RRethy/base16-nvim",
-    config = function()
-      local ok, nm = pcall(require, "noctalia-matugen")
-      if ok then
-        nm.setup()
-      end
-    end,
-  },
 
   {
     "danfry1/lume",
