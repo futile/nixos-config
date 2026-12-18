@@ -6,12 +6,30 @@
 {
   config,
   lib,
+  pkgs,
   thisFlakePath,
   ...
 }:
 let
   cfg = config.my.noctalia;
   link = config.lib.file.mkOutOfStoreSymlink;
+  # After a filtered key changes the file size, `git status` lists settings.toml as modified
+  # although the filtered content is unchanged (git then skips the clean filter). Re-adding
+  # the file refreshes git's cached size; this only happens when it stages nothing.
+  refreshIndex = pkgs.writeShellApplication {
+    name = "noctalia-settings-refresh-index";
+    runtimeInputs = [
+      config.programs.git.package
+      pkgs.gawk
+    ];
+    text = ''
+      cd ${lib.escapeShellArg cfg.hostDir}
+      if [ "$(git hash-object --path=settings.toml settings.toml)" = "$(git rev-parse :./settings.toml)" ]; then
+        # A failure means another git command holds the index lock; the next change retries.
+        git add settings.toml || true
+      fi
+    '';
+  };
 in
 {
   options.my.noctalia.hostDir = lib.mkOption {
@@ -40,5 +58,17 @@ in
     # Relative path: git runs filters from the top of the working tree.
     programs.git.settings.filter.noctalia-settings.clean =
       "awk -f scripts/git-clean-noctalia-settings.awk";
+    systemd.user.paths.noctalia-settings-refresh-index = {
+      Unit.Description = "Watch Noctalia's settings.toml for changes git filters out";
+      Path.PathChanged = "${cfg.hostDir}/settings.toml";
+      Install.WantedBy = [ "default.target" ];
+    };
+    systemd.user.services.noctalia-settings-refresh-index = {
+      Unit.Description = "Clear git's stale modified state of Noctalia's settings.toml";
+      Service = {
+        Type = "oneshot";
+        ExecStart = lib.getExe refreshIndex;
+      };
+    };
   };
 }
