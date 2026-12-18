@@ -105,6 +105,7 @@ in
 
   my.noctalia.hostDir = "${thisFlakePath}/dotfiles/noctalia/hosts/nixos-home";
   my.niri.hostConfig = "${thisFlakePath}/dotfiles/niri/hosts/nixos-home.kdl";
+  my.kitty.hostConfig = "${thisFlakePath}/dotfiles/kitty/hosts/nixos-home.conf";
 
   my.pi = {
     enable = true;
