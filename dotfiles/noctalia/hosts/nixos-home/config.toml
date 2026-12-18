@@ -61,4 +61,7 @@ telemetry_enabled = true
 
 [theme]
 builtin = "Eldritch"
+# Eldritch with readable bright terminal colours in light mode; see dotfiles/noctalia/palettes.
+custom_palette = "EldritchReadable"
 mode = "auto"
+source = "custom"
