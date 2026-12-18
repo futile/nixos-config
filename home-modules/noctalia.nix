@@ -36,5 +36,9 @@ in
       source = link "${cfg.hostDir}/settings.toml";
       force = true;
     };
+    # Keeps keys that change with daily use (the theme mode) out of git, see .gitattributes.
+    # Relative path: git runs filters from the top of the working tree.
+    programs.git.settings.filter.noctalia-settings.clean =
+      "awk -f scripts/git-clean-noctalia-settings.awk";
   };
 }

@@ -1,1 +1,2 @@
 dotfiles/nvim/lazy-lock.json -diff
+dotfiles/noctalia/hosts/*/settings.toml filter=noctalia-settings
