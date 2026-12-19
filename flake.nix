@@ -131,6 +131,12 @@
     # mac-app-util.url = "github:hraban/mac-app-util";
 
     # https://kainctl.github.io/isd/
+    # Spotify patched by Spicetify, see home-modules/spicetify.nix.
+    spicetify-nix = {
+      url = "github:Gerg-L/spicetify-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     isd = {
       url = "github:isd-project/isd";
       inputs = {

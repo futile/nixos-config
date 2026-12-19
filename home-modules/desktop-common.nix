@@ -7,6 +7,8 @@
   ...
 }:
 {
+  imports = [ ./spicetify.nix ];
+
   home = {
     packages =
       # packages from stable
@@ -24,8 +26,7 @@
         nixpkgs-unstable.pdfcraft
         nixpkgs-unstable.photocraft
 
-        # music/sound/video
-        spotify
+        # music/sound/video (Spotify comes from ./spicetify.nix)
         pavucontrol
 
         # nix tools, so I can do some nixpkgs-stuff if I want to
