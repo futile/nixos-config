@@ -28,8 +28,7 @@ input {
         repeat-delay 200
         repeat-rate 30
 
-        // Enable numlock on startup, omitting this setting disables it.
-        numlock
+        // No `numlock` here: Num Lock stays off at startup, since it shifts Neo's layers.
     }
 
     // Next sections include libinput settings.
