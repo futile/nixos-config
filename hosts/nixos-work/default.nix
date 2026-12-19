@@ -411,7 +411,8 @@ in
       sshUser = "nix-ssh";
       sshKey = "/etc/nix/builder_ed25519";
       system = "x86_64-linux";
-      maxJobs = 4;
+      # Each job may use all 8 threads; 6 leaves RAM (31 GiB) for 2-3 heavy builds at once.
+      maxJobs = 6;
       supportedFeatures = [
         "benchmark"
         "big-parallel"
