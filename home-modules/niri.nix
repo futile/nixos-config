@@ -86,6 +86,11 @@ in
       # 2026-07-04 need to apply this to individual apps or things go awry.
       # QT_QPA_PLATFORM = "xcb";
 
+      # Qt only reads the portal's light/dark setting with its GNOME theme. Under niri
+      # (XDG_CURRENT_DESKTOP=niri) it falls back to a generic theme that never reports
+      # dark mode, so e.g. Telegram's "system" night mode ignores Noctalia.
+      QT_QPA_PLATFORMTHEME = "gnome";
+
       # rofi dialog showing the caller's reason (SUDO_PROMPT) and the sudo command line.
       SUDO_ASKPASS = "${thisFlakePath}/bin/sudo-askpass-rofi";
     };
