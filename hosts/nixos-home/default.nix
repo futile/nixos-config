@@ -276,6 +276,18 @@ in
     };
   };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+
+  # Remote builder for nixos-work: user nix-ssh may only run `nix-daemon --stdio`.
+  nix.sshServe = {
+    enable = true;
+    protocol = "ssh-ng";
+    write = true;
+    trusted = true;
+    # root-only /etc/nix/builder_ed25519 on nixos-work
+    keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP4BhhFS/pCgbqOEfXgxfsZPFlFcKrPBLOqZFdzmLpDi nixos-work nix builder"
+    ];
+  };
   users.users.felix.openssh.authorizedKeys.keys = [
     # nixos-work
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILmnswdK4OFT3sdyWoqVKCbJeXmSeLRp+B+WZGQHg1VI felixm.rath@gmail.com"

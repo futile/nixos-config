@@ -394,6 +394,32 @@ in
     ];
     publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM9BPR1LddoSsxfg9BSMxMr1qGAj79DbicAIyzr5I42k";
   };
+  # Fail fast when nixos-home is off, so Nix builds locally instead.
+  programs.ssh.extraConfig = ''
+    Host nixos-home
+      ConnectTimeout 5
+  '';
+
+  # Remote builds on nixos-home (its nix.sshServe). Key: root-only /etc/nix/builder_ed25519,
+  # created with `ssh-keygen -t ed25519 -N "" -f /etc/nix/builder_ed25519`.
+  nix.distributedBuilds = true;
+  nix.settings.builders-use-substitutes = true;
+  nix.buildMachines = [
+    {
+      hostName = "nixos-home";
+      protocol = "ssh-ng";
+      sshUser = "nix-ssh";
+      sshKey = "/etc/nix/builder_ed25519";
+      system = "x86_64-linux";
+      maxJobs = 4;
+      supportedFeatures = [
+        "benchmark"
+        "big-parallel"
+        "kvm"
+        "nixos-test"
+      ];
+    }
+  ];
 
   # No OpenSSH daemon here; only nixos-home runs one.
 
