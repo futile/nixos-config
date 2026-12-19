@@ -52,6 +52,9 @@ in
       # shared workstation extras (fwupd, below, nix-ld, wireshark, kache config, ...)
       "${modules}/workstation.nix"
 
+      # tailnet with nixos-home (SSH, later remote builds)
+      "${modules}/tailscale.nix"
+
       # niri + noctalia (GNOME stays as fallback session)
       "${modules}/desktop-niri.nix"
 

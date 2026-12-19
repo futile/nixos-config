@@ -49,6 +49,9 @@ in
       # shared workstation extras (fwupd, below, nix-ld, wireshark, kache config, ...)
       "${modules}/workstation.nix"
 
+      # tailnet with nixos-work (sshd below is reachable only through it)
+      "${modules}/tailscale.nix"
+
       # niri + noctalia (GNOME stays as fallback session)
       "${modules}/desktop-niri.nix"
 
@@ -262,8 +265,21 @@ in
 
   # List services that you want to enable:
 
-  # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
+  # SSH only over the tailnet (modules/tailscale.nix); nixos-home also has a global IPv6 address.
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+  users.users.felix.openssh.authorizedKeys.keys = [
+    # nixos-work
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILmnswdK4OFT3sdyWoqVKCbJeXmSeLRp+B+WZGQHg1VI felixm.rath@gmail.com"
+  ];
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];
