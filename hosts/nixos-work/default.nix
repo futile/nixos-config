@@ -384,8 +384,18 @@ in
 
   # List services that you want to enable:
 
-  # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
+  # nixos-home over the tailnet (modules/tailscale.nix, no MagicDNS). System-wide knownHosts
+  # so root's nix-daemon can use it for remote builds later.
+  networking.hosts."100.91.48.91" = [ "nixos-home" ];
+  programs.ssh.knownHosts.nixos-home = {
+    hostNames = [
+      "nixos-home"
+      "100.91.48.91"
+    ];
+    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM9BPR1LddoSsxfg9BSMxMr1qGAj79DbicAIyzr5I42k";
+  };
+
+  # No OpenSSH daemon here; only nixos-home runs one.
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ 8080 ]; # this worked :)
