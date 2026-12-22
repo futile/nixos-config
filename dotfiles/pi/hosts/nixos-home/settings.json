@@ -1,5 +1,5 @@
 {
-  "defaultModel": "claude-opus-5-5",
+  "defaultModel": "claude-opus-5-6",
   "defaultThinkingLevel": "high",
   "defaultProvider": "anthropic",
   "theme": "light/dark",
@@ -14,10 +14,7 @@
     "~/.pi/agent/packages/pi-codex-image-gen",
     "~/.pi/agent/packages/pi-claude-auth"
   ],
-  "defaultTools": [
-    "+send_peer_message",
-    "+codemode"
-  ],
+  "defaultTools": ["+send_peer_message", "+codemode"],
   "steeringMode": "all",
   "terminal": {
     "showTerminalProgress": true
@@ -26,14 +23,15 @@
   "followUpMode": "all",
   "tuiMode": "fullscreen",
   "enabledModels": [
-    "anthropic/claude-opus-5-5",
-    "anthropic/claude-sonnet-5-5",
+    "anthropic/claude-opus-5-6",
+    "openai/gpt-6.3-astra",
     "anthropic/claude-fable-5-2",
-    "openai/gpt-6.3-astra"
+    "anthropic/claude-sonnet-5-6"
   ],
-  "extensions": [
-    "-builtin:mcp"
-  ],
+  "extensions": ["-builtin:mcp"],
+  "warnings": {
+    "anthropicExtraUsage": false
+  },
   "cacheWarming": "idle",
   "doubleEscapeAction": "none",
   "treeFilterMode": "default",
@@ -45,3 +43,4 @@
     "{\"source\":\"~/.pi/agent/packages/pi-claude-auth\",\"scope\":\"user\"}": "0.4.0"
   }
 }
+
