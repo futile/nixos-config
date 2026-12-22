@@ -404,6 +404,9 @@ in
   # created with `ssh-keygen -t ed25519 -N "" -f /etc/nix/builder_ed25519`.
   nix.distributedBuilds = true;
   nix.settings.builders-use-substitutes = true;
+  # Local builds take the overflow once nixos-home is full; the default (one per thread)
+  # would start up to 16 of them, each using all threads.
+  nix.settings.max-jobs = 3;
   nix.buildMachines = [
     {
       hostName = "nixos-home";
@@ -411,8 +414,8 @@ in
       sshUser = "nix-ssh";
       sshKey = "/etc/nix/builder_ed25519";
       system = "x86_64-linux";
-      # Each job may use all 8 threads; 6 leaves RAM (31 GiB) for 2-3 heavy builds at once.
-      maxJobs = 6;
+      # Each job may use all 8 threads and one rustc can take 10 GiB of the 31 GiB RAM.
+      maxJobs = 2;
       supportedFeatures = [
         "benchmark"
         "big-parallel"
