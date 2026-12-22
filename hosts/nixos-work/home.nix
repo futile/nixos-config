@@ -135,6 +135,8 @@ in
       ++
         # packages from stable
         (with pkgs; [
+          my-custom-packages.beads
+
           # compile stuff, for convenience I guess; but generally want to get rid of it
           ccache
           gcc

@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Use the beads databases of one machine from another one, over SSH.
+
+`bd-remote client HOST ARGS...` is what `bd` runs on the machine without a database;
+`bd-remote serve BD` is the forced command of its SSH key on HOST. The request is JSON on
+stdin, so no shell ever parses the arguments.
+"""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+# Main checkouts with a served database, relative to $HOME (the same path on both machines).
+REPOS = {"gits/pale-darks-online", "nixos"}
+# Issue work only: nothing that administers the database, runs SQL or writes files.
+COMMANDS = set(
+    "assign blocked children close comment comments count create defer dep duplicate epic graph help"
+    " history label link lint list memories note prime priority q query ready recall remember reopen"
+    " search show stale state status statuses supersede tag types undefer update version".split()
+)
+# These name files or databases, which would be the ones on the serving machine.
+FILE_FLAG = re.compile(r"--(db|file|graph|global|profile|body-file|design-file)(=|$)")
+SHORT_FILE_FLAG = re.compile(r"-[a-z]*f")  # `create` and `comments add` only; `close -f` is --force
+INLINED = {"--body-file": "--description", "--design-file": "--design"}
+# Below the 120 s limit of Pi's bd tool, so a hung or --watch command does not outlive its client.
+TIMEOUT_S = 100
+
+
+def reject_reason(request):
+    """Why `serve` must not run this request, or None."""
+    repo, args = request["repo"], request["args"]
+    if repo not in REPOS:
+        return f"no beads database is served for ~/{repo}"
+    if not args or args[0] not in COMMANDS:
+        return f"command not available remotely: {args[0] if args else '(none)'} (it must be the first argument)"
+    for flag, value in zip(args, args[1:] + [""]):
+        if FILE_FLAG.match(flag) or (args[0] in ("create", "comments") and SHORT_FILE_FLAG.match(flag)):
+            return f"{flag} is not available remotely; pass text as an argument or with --stdin"
+        if flag.startswith("--metadata=@") or (flag == "--metadata" and value.startswith("@")):
+            return "--metadata @file is not available remotely; pass the JSON itself"
+    return None
+
+
+def serve(bd):
+    request = json.load(sys.stdin)
+    if reason := reject_reason(request):
+        sys.exit(f"bd-remote: {reason}")
+    try:
+        return subprocess.run(
+            [bd, *request["args"]],
+            cwd=Path.home() / request["repo"],
+            input=request["stdin"],
+            text=True,
+            timeout=TIMEOUT_S,
+        ).returncode
+    except subprocess.TimeoutExpired:
+        sys.exit(f"bd-remote: bd did not finish within {TIMEOUT_S} s")
+
+
+def inline_files(args):
+    """Replace --body-file/--design-file (path or -) by the text itself."""
+    out, rest = [], list(args)
+    while rest:
+        flag, has_value, path = rest.pop(0).partition("=")
+        if flag not in INLINED or not (has_value or rest):
+            out.append(flag + has_value + path)
+            continue
+        path = path if has_value else rest.pop(0)
+        out.append(f"{INLINED[flag]}={sys.stdin.read() if path == '-' else Path(path).read_text()}")
+    return out
+
+
+def main_checkout():
+    """The main checkout of the current repository (also from a worktree), relative to $HOME."""
+    git_dir = subprocess.run(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True
+    )
+    if git_dir.returncode != 0:
+        sys.exit("bd-remote: not inside a git repository")
+    return os.path.relpath(Path(git_dir.stdout.strip()).parent, Path.home())
+
+
+def client(host, args):
+    args = inline_files(args)
+    request = {
+        "repo": main_checkout(),
+        "args": args,
+        # Only when asked for: otherwise `while read id; do bd show $id; done` loses its input.
+        "stdin": sys.stdin.read() if "--stdin" in args else "",
+    }
+    code = subprocess.run(
+        ["ssh", "-T", "-o", "BatchMode=yes", host], input=json.dumps(request), text=True
+    ).returncode
+    if code == 255:
+        print(f"bd-remote: no connection to {host}, which holds the beads databases", file=sys.stderr)
+    return code
+
+
+if __name__ == "__main__":
+    match sys.argv[1:]:
+        case ["client", host, *args]:
+            sys.exit(client(host, args))
+        case ["serve", bd]:
+            sys.exit(serve(bd))
+        case _:
+            sys.exit(__doc__)

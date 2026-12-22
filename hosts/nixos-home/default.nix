@@ -288,6 +288,13 @@ in
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP4BhhFS/pCgbqOEfXgxfsZPFlFcKrPBLOqZFdzmLpDi nixos-work nix builder"
     ];
   };
+  # The laptop, for `bd` (home.nix); it accepts nothing else over SSH.
+  networking.hosts."100.75.20.74" = [ "nixos-work" ];
+  programs.ssh.extraConfig = ''
+    Host nixos-work
+      ConnectTimeout 5
+  '';
+
   users.users.felix.openssh.authorizedKeys.keys = [
     # nixos-work
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILmnswdK4OFT3sdyWoqVKCbJeXmSeLRp+B+WZGQHg1VI felixm.rath@gmail.com"

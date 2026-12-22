@@ -425,7 +425,21 @@ in
     }
   ];
 
-  # No OpenSSH daemon here; only nixos-home runs one.
+  # SSH only over the tailnet, and only for `bd` on nixos-home, which uses the beads databases here.
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+  users.users.felix.openssh.authorizedKeys.keys = [
+    # felix@nixos-home; `restrict` and the forced command leave it nothing but bin/bd-remote.
+    ''restrict,from="100.91.48.91",command="${pkgs.python3}/bin/python3 ${../../bin/bd-remote} serve ${pkgs.my-custom-packages.beads}/bin/bd" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBRKtSMSita/h131pBQjVL3jDLaqE3khNx0g3dDrQGIj nixos@home''
+  ];
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ 8080 ]; # this worked :)

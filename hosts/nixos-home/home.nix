@@ -74,6 +74,9 @@ in
           slack
           # element-desktop # known bug: https://github.com/NixOS/nixpkgs/issues/120228 # don't use it currently
 
+          # The beads databases live on nixos-work; this runs `bd` there.
+          (writeShellScriptBin "bd" ''exec ${python3}/bin/python3 ${../../bin/bd-remote} client nixos-work "$@"'')
+
           # rust tools: see home-modules/dev-tools.nix
 
           # misc
