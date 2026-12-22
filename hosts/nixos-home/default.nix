@@ -120,6 +120,9 @@ in
     # NetworkManager (modules/desktop-niri.nix) handles eno1 and wifi.
   };
 
+  # Power saving of the Wi-Fi driver off: does not prevent the fault below, but may make it rarer.
+  boot.extraModprobeConfig = "options rtl8192ee fwlps=0 ips=0 aspm=0";
+
   # Reloads the Wi-Fi driver when the router answers slowly; only that clears the fault (nixos-bc1).
   # `journalctl -u wifi-watchdog` shows how often it happens.
   systemd.services.wifi-watchdog = {

@@ -34,6 +34,13 @@ class PolicyTest(unittest.TestCase):
     def test_a_good_check_ends_the_long_pause_but_not_the_short_one(self):
         self.assertEqual(reloads([inf] * 13 + [2] + [inf] * 20), [2, 12, 22, 32])
 
+    def test_checks_again_soon_only_until_the_decision(self):
+        policy, waits = watchdog.Policy(300), []
+        for now, delay in enumerate([2, inf, inf, inf, inf, inf, inf, 2]):
+            policy.step(now, delay)
+            waits.append(policy.wait_s())
+        self.assertEqual(waits, [60, 10, 10, 60, 10, 10, 60, 60])
+
 
 class PingTest(unittest.TestCase):
     def test_lost_pings_count_as_infinite(self):

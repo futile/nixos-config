@@ -17,6 +17,7 @@ DRIVER = "rtl8192ee"
 DEVICE = "wlp3s0"
 PINGS = 5
 INTERVAL_S = 60
+RECHECK_S = 10  # after a bad check, to end a fault sooner
 BAD_CHECKS = 3
 PAUSE_S = 10 * 60
 LONG_PAUSE_S = 60 * 60  # when two reloads did not help, the cause may be the router
@@ -46,6 +47,10 @@ class Policy:
         self.reloads += 1
         self.last_reload = now
         return True
+
+    def wait_s(self):
+        # The normal interval again while a pause holds the reload back.
+        return RECHECK_S if 0 < self.bad < BAD_CHECKS else INTERVAL_S
 
 
 def run(*args):
@@ -115,7 +120,7 @@ def main():
                 print(f"{'dry run, would reload' if args.dry_run else 'reloading'} {DRIVER}; {module_options()}")
                 if not args.dry_run:
                     reload_driver()
-        time.sleep(INTERVAL_S)
+        time.sleep(policy.wait_s())
 
 
 if __name__ == "__main__":
