@@ -2,8 +2,10 @@
 
 Status: implemented in `bin/pi-mail` and `dotfiles/pi/extensions/agent-mail`; design and
 code were reviewed. Facts marked *(tested)* were checked on 2026-12-22 with Pi 1.10.0,
-zellij 0.46.1 and herdr 0.9.5. Messages from nixos-work to both machines were tested live
-before activation. Not tested yet: messages from nixos-home to nixos-work, and `linger`.
+zellij 0.46.1 and herdr 0.9.5. The acceptance test at the end passed on the live machines.
+Not tested yet: an agent that keeps running after logout (`linger`).
+
+For an introduction, open [`pi-mail.html`](pi-mail.html) in a browser.
 
 Tests: `python3 tests/test_pi_mail.py` and
 `node --test 'dotfiles/pi/extensions/agent-mail/*.test.ts'`.
@@ -270,9 +272,9 @@ session manager problem. Only the launch command and `pi-mail open` would change
 
 ## Acceptance
 
-Done when, on the live machines: a message from nixos-work starts `nixos-config` on
+Passed on 2026-12-22, on the live machines: a message from nixos-work starts `nixos-config` on
 nixos-home, the reply arrives in the sending session, a second message reaches the
 same conversation after `systemctl --user stop`, `pi-mail open` shows it, and a
 message from nixos-home starts an agent on nixos-work.
 
-First agents: `nixos-config` on both machines, then `pale-darks-online`.
+First agents: `nixos-config` and `pale-darks-online`, on both machines.

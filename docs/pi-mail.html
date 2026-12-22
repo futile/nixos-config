@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How pi-mail works</title>
+<style>
+  /* Yellow is reserved for messages: wherever it appears, that is where the message is. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f2f5f9, #10151d);
+    --surface: light-dark(#ffffff, #19212c);
+    --sunken: light-dark(#e8edf4, #121922);
+    --ink: light-dark(#16202e, #e4e9f1);
+    --muted: light-dark(#526077, #a0adbf);
+    --line: light-dark(#cbd4e0, #323e4e);
+    --action: light-dark(#1d4fbe, #93b5ff);
+    --on-action: light-dark(#ffffff, #10151d);
+    --good: light-dark(#17713f, #6fd39b);
+    --bad: light-dark(#b0302a, #ff9d94);
+    --mail: #ffcc00;
+    --on-mail: #241d00;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 1.0625rem/1.6 system-ui, sans-serif;
+  }
+  main { max-width: 62rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+  h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 1.08; letter-spacing: -.025em; margin: 0 0 1rem; text-wrap: balance; }
+  h2 { font-size: 1.55rem; line-height: 1.25; letter-spacing: -.012em; margin: 4rem 0 .6rem; text-wrap: balance; }
+  h3 { font-size: 1.0625rem; margin: 1.6rem 0 .3rem; }
+  p, ul { max-width: 42rem; margin: 0 0 1rem; }
+  li { margin-bottom: .35rem; }
+  a { color: var(--action); }
+  .lead { font-size: 1.25rem; line-height: 1.5; }
+  code, pre { font-family: var(--mono); font-size: .875em; }
+  code { overflow-wrap: anywhere; }
+  .keep { white-space: nowrap; }
+  pre {
+    background: var(--sunken); border-radius: 8px; padding: .9rem 1.1rem; margin: 0 0 1rem;
+    overflow-x: auto; line-height: 1.6;
+  }
+  pre i { color: var(--muted); font-style: normal; }
+  :focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+
+  /* Walk-through */
+  .cases { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.3rem 0 1rem; padding: 0; border: 0; }
+  .cases legend { padding: 0; margin-bottom: .5rem; color: var(--muted); }
+  .cases label { cursor: pointer; }
+  .cases input { position: absolute; opacity: 0; }
+  .cases span {
+    display: block; padding: .4rem .85rem; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--surface); font-size: .95rem;
+  }
+  .cases label:hover span { border-color: var(--action); }
+  .cases input:checked + span { background: var(--action); border-color: var(--action); color: var(--on-action); }
+  .cases input:focus-visible + span { outline: 3px solid var(--action); outline-offset: 2px; }
+
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem minmax(0, 1.35fr); }
+  .host { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem 1.1rem; }
+  .host header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-bottom: .8rem; }
+  .host header b { font-size: 1.05rem; }
+  .unit { font-size: .9rem; color: var(--muted); }
+  .unit[data-s="running"] { color: var(--good); }
+  .unit[data-s="offline"] { color: var(--bad); }
+  .label { font-size: .875rem; color: var(--muted); margin: .9rem 0 .3rem; }
+  .label code { font-size: 1em; }
+  .slot { min-height: 3.1rem; border-radius: 8px; background: var(--sunken); padding: .4rem; display: grid; gap: .4rem; align-content: start; }
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .8rem; }
+  .talk { min-height: 7.4rem; margin: 0; padding: .55rem .75rem; list-style: none; background: var(--sunken); border-radius: 8px; font-size: .875rem; line-height: 1.45; }
+  .talk li { margin: 0 0 .3rem; }
+  .talk .m { box-shadow: inset 3px 0 var(--mail); padding-left: .6rem; }
+  .talk .q { color: var(--muted); }
+  .wire { position: relative; display: grid; align-content: center; justify-items: center; padding: 0 .4rem; }
+  .wire::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--line); }
+  .wire[data-cut="true"]::before { border-color: var(--bad); }
+  .wire .slot { position: relative; width: 100%; background: none; padding: 0; min-height: 0; }
+  .wire small { position: absolute; top: calc(50% + .5rem); color: var(--muted); }
+  .wire:has(.msg) small { visibility: hidden; }
+  .msg {
+    background: var(--mail); color: var(--on-mail); border-radius: 5px; padding: .35rem .6rem;
+    font-size: .875rem; line-height: 1.3; font-weight: 600; position: relative; z-index: 1;
+  }
+  .result { font-family: var(--mono); font-size: .875rem; min-height: 1.5em; margin: 0; }
+
+  .step { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 2rem; align-items: start; margin-top: 1.2rem; min-height: 7.5rem; }
+  .step h3 { margin: 0 0 .25rem; font-size: 1.2rem; }
+  .step p { margin: 0; }
+  .nav { display: flex; align-items: center; gap: .6rem; }
+  .nav output { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.4rem; text-align: center; }
+  button {
+    font: inherit; padding: .45rem 1.1rem; border-radius: 8px; cursor: pointer;
+    background: var(--action); color: var(--on-action); border: 1px solid var(--action);
+  }
+  button.quiet { background: none; color: var(--action); border-color: var(--line); }
+  button:hover:not([aria-disabled="true"]) { filter: brightness(1.12); }
+  button[aria-disabled="true"] { opacity: .45; cursor: default; }
+
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: .65rem 1.2rem .65rem 0; border-bottom: 1px solid var(--line); }
+  thead th { color: var(--muted); font-weight: 500; font-size: .95rem; }
+  tbody th { white-space: nowrap; font-family: var(--mono); font-size: .9rem; }
+
+  .nest { border: 1px solid var(--line); border-radius: 10px; padding: .7rem .9rem .8rem; background: var(--surface); }
+  .nest .nest { margin-top: .6rem; }
+  .nest .nest .nest { background: var(--sunken); }
+  .nest p { margin: 0; max-width: none; font-size: 1rem; }
+
+  @media (max-width: 48rem) {
+    main { padding-top: 2.2rem; }
+    .stage { grid-template-columns: minmax(0, 1fr); }
+    .wire { min-height: 4.6rem; padding: .5rem 0; }
+    .wire::before { left: 50%; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 2px dashed var(--line); }
+    .wire .slot { width: 13rem; }
+    .wire small { background: var(--bg); padding: 0 .5rem; top: 50%; translate: 0 -50%; }
+    .step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 13rem; }
+    .nav { order: -1; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>How pi-mail works</h1>
+  <p class="lead">A Pi agent has a fixed name, such as <code>nixos-config@nixos-home</code>. You can send it a message from any Pi session on either machine. If the agent is not running, the message starts it.</p>
+  <p>Messages are files, and SSH carries them between the machines. A small Pi extension reads them. No extra service waits in the background.</p>
+
+  <h2>Use it</h2>
+  <p>Tell any Pi session what you want. It has the tool <code>send_agent_message</code>, and the answer arrives in the same session.</p>
+  <pre>Ask nixos-config@nixos-home which zellij version is installed there.</pre>
+  <p>To watch an agent or type to it yourself, open it in a terminal. This also starts it if needed.</p>
+  <pre>pi-mail open nixos-config                     <i># agent on this machine</i>
+ssh -t nixos-home pi-mail open nixos-config   <i># from nixos-work, agent on nixos-home</i></pre>
+  <p>Detach with the zellij detach key and the agent keeps running. End it with <code class="keep">/quit</code>. The next message starts it again in the same conversation.</p>
+
+  <h2 id="follow">Follow a message</h2>
+  <p>Pick a situation and step through it. Yellow always marks the message.</p>
+  <fieldset class="cases" id="cases"><legend>What happens when…</legend></fieldset>
+
+  <div class="stage" id="stage">
+    <section class="host" aria-label="Sender">
+      <header><b id="l-host"></b><span class="unit" id="l-who"></span></header>
+      <p class="label">Conversation</p>
+      <ul class="talk" id="l-talk"></ul>
+      <p class="label">Messages here</p>
+      <div class="slot" data-slot="left"></div>
+      <p class="label">Result the sender sees</p>
+      <p class="result" id="result"></p>
+    </section>
+    <div class="wire" id="wire"><div class="slot" data-slot="wire"></div><small>SSH</small></div>
+    <section class="host" aria-label="Receiver">
+      <header><b id="r-host"></b><span class="unit" id="unit"></span></header>
+      <p class="label">Conversation of <span id="r-who"></span></p>
+      <ul class="talk" id="r-talk"></ul>
+      <div class="slots">
+        <div><p class="label"><code>inbox/</code> not seen by Pi</p><div class="slot" data-slot="inbox"></div></div>
+        <div><p class="label"><code>accepted/</code> not answered</p><div class="slot" data-slot="accepted"></div></div>
+      </div>
+    </section>
+  </div>
+  <div class="step">
+    <div aria-live="polite"><h3 id="title"></h3><p id="text"></p></div>
+    <div class="nav"><button class="quiet" id="back">Back</button><output id="count"></output><button id="next">Next</button></div>
+  </div>
+
+  <h2>What the result means</h2>
+  <p>The sender gets one of four results. None of them says that the agent has answered. The answer is a separate message.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Result</th><th>Meaning</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">accepted</th><td>Pi has the message.</td><td>Wait for the answer.</td></tr>
+      <tr><th scope="row">stored</th><td>The message is on disk, but Pi has not read it. The result says why.</td><td>Do not send it again. If an agent does not start, run <code>pi-mail open NAME</code> on its machine.</td></tr>
+      <tr><th scope="row">not delivered</th><td>Nothing was saved, for example because the machine is offline or the name is unknown.</td><td>Fix the cause and send it again.</td></tr>
+      <tr><th scope="row">unknown</th><td>The connection broke twice. The message may have arrived.</td><td>Look at the agent before you send it again.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>What is on disk</h2>
+  <p>Each mailbox is a directory on the machine that receives the mail. A named agent uses its name. Any other session uses its session ID, and gets a mailbox when it first sends.</p>
+  <pre>~/.local/state/pi-mail/
+  log.jsonl            <i>time, sender, target and ID of every message, without the text</i>
+  nixos-config/
+    inbox/             <i>saved, not seen by Pi</i>
+    accepted/          <i>handed to Pi, not answered</i>
+    session            <i>which conversation to continue at the next start</i>
+    reader             <i>the Pi process that reads this mailbox</i></pre>
+  <p>A file leaves <code>accepted/</code> only when the agent has finished an answer after it. Until then it survives a crash, a stop or a reboot, and the agent gets it again at its next start. It can therefore see a message twice, but it does not lose one.</p>
+
+  <h2>How an agent runs</h2>
+  <p>Nothing needs an open terminal. systemd runs the agent in the background, and zellij gives it a screen that you can attach to.</p>
+  <div class="nest"><p><code>pi-nixos-config.service</code>: one systemd user unit per agent. Stopping it ends only this agent.</p>
+    <div class="nest"><p><code>zellij</code> session <code>pi-nixos-config</code>: the screen that <code>pi-mail open</code> shows.</p>
+      <div class="nest"><p>Login shell and <code>direnv</code>: the environment and dev shell of the project.</p>
+        <div class="nest"><p><code>pi --agent-name nixos-config</code>, with the last conversation and the extension that reads the mailbox.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Who can reach whom</h2>
+  <p>Both machines can send to and start each other's agents. The way in differs:</p>
+  <ul>
+    <li><b>nixos-work to nixos-home</b> uses your normal SSH login.</li>
+    <li><b>nixos-home to nixos-work</b> uses a key that can run only <code>pi-mail serve</code> and <code>bd</code>. That is why <code>pi-mail open</code> over SSH does not work in this direction.</li>
+  </ul>
+  <p>An agent works alone and with your full permissions. A message can therefore make it do anything you could do. The restricted key prevents accidents; it does not limit what an agent does with a message. Treat both machines as equally trusted.</p>
+  <p>A mailbox takes at most 30 messages per hour, so two agents cannot answer each other forever.</p>
+
+  <h2>Add an agent</h2>
+  <p>Add its name and directory to the machine that should run it, in <code>dotfiles/pi/hosts/&lt;host&gt;/agents.json</code>:</p>
+  <pre>{
+  "nixos-config": "~/nixos",
+  "pale-darks-online": "~/gits/pale-darks-online"
+}</pre>
+  <p>The change works at once on that machine, without a switch. Then run <code>pi-mail open NAME</code> once. Pi must trust the directory, and direnv must allow its <code>.envrc</code>. Without this, messages stay <code>stored</code>.</p>
+
+  <h2>Look inside</h2>
+  <pre>systemctl --user list-units 'pi-*'            <i># which agents run</i>
+systemctl --user stop pi-nixos-config         <i># stop one; its messages stay</i>
+tail ~/.local/state/pi-mail/log.jsonl         <i># what arrived on this machine</i></pre>
+  <h3>Good to know</h3>
+  <ul>
+    <li>Pi sessions that were open before the extension was installed need <code class="keep">/reload</code>.</li>
+    <li>A running agent keeps the Pi version and settings of its start. After a change to extensions or settings, use <code class="keep">/reload</code> in it. After a Pi update, stop it; the next message starts the new version.</li>
+    <li>After a reboot, agents stay stopped until a message or <code>pi-mail open</code> starts them.</li>
+    <li>In zellij, detach from an agent instead of switching to another session. zellij 0.46.1 can delete the session when you switch. The messages and the saved conversation survive that.</li>
+    <li>A message can have at most 64 KiB.</li>
+  </ul>
+  <p>The reasons behind these choices are in <a href="pi-agent-mail-design.md">pi-agent-mail-design.md</a>. The code is in <a href="../bin/pi-mail">bin/pi-mail</a> and <a href="../dotfiles/pi/extensions/agent-mail/mailbox.ts">the agent-mail extension</a>.</p>
+</main>
+
+<script>
+const ASK = "Which zellij version is installed there?", REPLY = "Version 0.46.1.";
+const agent = { l: ["nixos-work", "your Pi session"], r: ["nixos-home", "nixos-config"] };
+// Each step changes only what it names; the rest carries over. `at` places messages, `L`/`R` replace a conversation.
+// Conversation lines: "m:" a message, "q:" a quiet status line.
+const CASES = [
+  { name: "the agent is not running", ...agent, steps: [
+    { t: "Your session sends a message", d: "Pi calls <code>send_agent_message</code>. First, the extension creates a mailbox for your session, so that the answer has a place to arrive.",
+      at: { a: "left" }, unit: "stopped", L: ["You: Ask nixos-config@nixos-home …"], R: ["q:Saved from last time"] },
+    { t: "SSH carries it over", d: "<code>pi-mail send</code> connects and starts <code>pi-mail serve</code> on the other machine. It sends the text only after that side says <code>ready</code>. If it hears nothing for 10 seconds, nothing was saved.", at: { a: "wire" } },
+    { t: "It is saved first", d: "<code>serve</code> checks the name and the size, writes the message to <code>inbox/</code> and forces it onto the disk. From here on, a crash cannot lose it.", at: { a: "inbox" } },
+    { t: "The agent starts", d: "The unit is not active, so <code>serve</code> starts it with the last conversation. In our test this took about 2 seconds.", unit: "starting" },
+    { t: "Pi takes the message", d: "The extension moves the file to <code>accepted/</code> and puts the text into the conversation. <code>serve</code> sees that the file left <code>inbox/</code> and reports <code>accepted</code>.",
+      at: { a: "accepted" }, unit: "running", result: "accepted", R: ["q:Saved from last time", "m:" + ASK, "q:Working…"] },
+    { t: "The agent answers with a message", d: "It uses the same tool, with the address of your session. The answer takes the same way back.",
+      at: { a: "accepted", b: "wire" }, R: ["q:Saved from last time", "m:" + ASK, "Sends its answer"] },
+    { t: "The answer appears in your session", d: "Your session gets it as a new message and continues. The agent has finished its turn, so its file in <code>accepted/</code> is deleted. The agent keeps running.",
+      at: { b: "left" }, L: ["You: Ask nixos-config@nixos-home …", "m:" + REPLY], R: ["q:Saved from last time", "m:" + ASK, "Sends its answer", "q:Waiting"] },
+  ] },
+  { name: "the agent is busy", ...agent, steps: [
+    { t: "The agent is in the middle of a task", d: "Your message is saved in <code>inbox/</code> as always.", at: { a: "inbox" }, unit: "running", L: ["You: Ask nixos-config@nixos-home …"], R: ["Task: update the docs", "q:Running a command…"] },
+    { t: "Pi queues it", d: "The extension takes the message at once, so you see <code>accepted</code>. Pi does not interrupt the running command.", at: { a: "accepted" }, result: "accepted" },
+    { t: "The agent reads it at the next pause", d: "When the command ends, the message joins the conversation before the model continues. The agent can answer you and then go on with its task.", R: ["Task: update the docs", "q:Command finished", "m:" + ASK, "Answers, then continues"] },
+    { t: "Done", d: "The turn is finished after the message, so the file is deleted.", at: {}, R: ["Task: update the docs", "q:Command finished", "m:" + ASK, "Answers, then continues", "q:Waiting"] },
+  ] },
+  { name: "the agent stops before it answers", ...agent, steps: [
+    { t: "The agent works on your message", d: "Pi has the message. The file stays in <code>accepted/</code> because there is no answer yet.", at: { a: "accepted" }, unit: "running", result: "accepted", L: ["You: Ask nixos-config@nixos-home …"], R: ["m:" + ASK, "q:Working…"] },
+    { t: "The machine reboots", d: "The agent ends in the middle of its work. The file is still there.", unit: "stopped", R: ["m:" + ASK, "q:Interrupted"] },
+    { t: "Nothing happens until something starts the agent", d: "Agents do not start by themselves. The next message or <code>pi-mail open</code> does it. Here, a second message arrives.", at: { a: "accepted", c: "inbox" }, unit: "starting" },
+    { t: "It gets both", d: "The extension first sends everything left in <code>accepted/</code> again, then reads <code>inbox/</code>. Your message is now in the conversation twice, and the agent continues the task.", at: { a: "accepted", c: "accepted" }, unit: "running", R: ["m:" + ASK, "q:Interrupted", "m:" + ASK, "m:Is the disk full?", "q:Working…"] },
+    { t: "Both are answered", d: "Only now are the files deleted.", at: {}, R: ["m:" + ASK, "q:Interrupted", "m:" + ASK, "m:Is the disk full?", "Answers both"] },
+  ] },
+  { name: "you press Escape in the agent", ...agent, steps: [
+    { t: "A message waits in Pi’s queue", d: "You have the agent open while it works. A message arrives and waits for the next pause.", at: { a: "accepted" }, unit: "running", result: "accepted", L: ["You: Ask nixos-config@nixos-home …"], R: ["Task: update the docs", "q:Running a command…"] },
+    { t: "Escape stops the agent", d: "Pi also empties its queue. The file remains, so the extension notices that the message is missing from the conversation.", R: ["Task: update the docs", "q:Stopped by you"] },
+    { t: "The message comes back, the agent stays stopped", d: "The extension adds it to the conversation without starting the agent. You wanted it to stop, so it stays that way.", R: ["Task: update the docs", "q:Stopped by you", "m:" + ASK] },
+    { t: "It is read with your next prompt", d: "As soon as you type something, the agent sees both.", at: {}, R: ["Task: update the docs", "q:Stopped by you", "m:" + ASK, "You: go on", "Answers and continues"] },
+  ] },
+  { name: "your session is closed when the answer comes", l: ["nixos-home", "nixos-config"], r: ["nixos-work", "your Pi session"], steps: [
+    { t: "The agent answers, but you closed Pi", d: "Your session has no name, only an ID. The answer goes to the mailbox with that ID.", at: { b: "wire" }, unit: "closed", L: ["m:" + ASK, "Sends its answer"], R: ["You: Ask nixos-config@nixos-home …"] },
+    { t: "The answer is saved", d: "A message starts only named agents, never one of your own sessions. The agent is told that the answer is <code>stored</code>.", at: { b: "inbox" }, result: "stored: that session is not open" },
+    { t: "You resume the session", d: "The extension finds the mailbox and delivers the answer.", at: { b: "accepted" }, unit: "running", R: ["You: Ask nixos-config@nixos-home …", "m:" + REPLY, "q:Working…"] },
+    { t: "Done", d: "Your session has reacted to the answer, and the file is deleted.", at: {}, R: ["You: Ask nixos-config@nixos-home …", "m:" + REPLY, "It runs zellij 0.46.1."] },
+  ] },
+  { name: "the connection breaks", ...agent, steps: [
+    { t: "The message is on its way", d: "Every message has its own ID, created before the first try.", at: { a: "wire" }, unit: "running", L: ["You: Ask nixos-config@nixos-home …"], R: ["q:Waiting"] },
+    { t: "It arrives, but the confirmation is lost", d: "The other machine saved the message. Your side cannot know that.", at: { a: "inbox" }, cut: true },
+    { t: "One more try with the same ID", d: "The other side finds the ID in <code>log.jsonl</code>. It does not save the message again and only reports its state.", at: { a: "accepted" }, cut: false, result: "accepted", R: ["m:" + ASK, "q:Working…"] },
+    { t: "If the second try fails too", d: "Then you see <code>unknown</code> instead of a guess. If no connection was possible in the first place, you see <code>not delivered</code>.", cut: true, result: "unknown: the message may have arrived" },
+  ] },
+];
+const TEXT = { a: ASK, b: REPLY, c: "Is the disk full?" };
+const $ = (id) => document.getElementById(id);
+const chips = {};
+let current = CASES[0], index = 0;
+
+function talk(list, lines = []) {
+  list.replaceChildren(...lines.map((line) => {
+    const li = document.createElement("li"), kind = /^([mq]):/.exec(line)?.[1];
+    if (kind) li.className = kind;
+    li.textContent = kind ? line.slice(2) : line;
+    return li;
+  }));
+}
+
+function render(animate) {
+  const s = Object.assign({ at: {}, unit: "stopped", result: "", cut: false }, ...current.steps.slice(0, index + 1));
+  const before = Object.fromEntries(Object.entries(chips).map(([id, el]) => [id, el.getBoundingClientRect()]));
+  [$("l-host").textContent, $("l-who").textContent] = current.l;
+  [$("r-host").textContent, $("r-who").textContent] = current.r;
+  $("unit").textContent = $("unit").dataset.s = s.unit;
+  $("wire").dataset.cut = s.cut;
+  $("result").textContent = s.result || "none yet";
+  talk($("l-talk"), s.L); talk($("r-talk"), s.R);
+  for (const id in TEXT) {
+    if (!s.at[id]) { chips[id]?.remove(); delete chips[id]; continue; }
+    const el = chips[id] ??= Object.assign(document.createElement("div"), { className: "msg", textContent: TEXT[id] });
+    document.querySelector(`[data-slot="${s.at[id]}"]`).append(el);
+    const from = before[id], to = el.getBoundingClientRect();
+    if (animate && from && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      el.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
+  }
+  $("title").textContent = s.t; $("text").innerHTML = s.d;
+  $("count").textContent = `${index + 1} of ${current.steps.length}`;
+  // aria-disabled instead of disabled keeps the keyboard focus on the button.
+  $("back").ariaDisabled = String(index === 0);
+  $("next").ariaDisabled = String(index === current.steps.length - 1);
+}
+function go(to) {
+  if (to < 0 || to >= current.steps.length) return;
+  index = to; render(true);
+}
+$("back").onclick = () => go(index - 1);
+$("next").onclick = () => go(index + 1);
+CASES.forEach((item, i) => {
+  const label = document.createElement("label");
+  label.innerHTML = `<input type="radio" name="case"${i ? "" : " checked"}><span>${item.name}</span>`;
+  label.firstChild.onchange = () => { current = item; index = 0; render(false); };
+  $("cases").append(label);
+});
+render(false);
+</script>
+</body>
+</html>
