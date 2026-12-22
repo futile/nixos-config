@@ -42,6 +42,9 @@
   environment.etc."kache/config.toml".text = ''
     [cache]
     local_max_size = "120GiB"
+    # Hourly, keep the 2 newest builds of each test binary, program and example in live
+    # targets; does not need access times, unlike the unused-unit cleanup.
+    auto_clean_superseded_executables = 2
     # Hermetic targets symlink OUT_DIR into ~/.cache/kache/out-dirs/v2/: `cargo clean`
     # before building one without kache (KACHE_DISABLED=1 or RUSTC_WRAPPER=sccache).
     build_script_hermetic = true
