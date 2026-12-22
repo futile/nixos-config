@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Reload the Wi-Fi driver of nixos-home when the router answers slowly or not at all.
+
+Works around a fault of rtl8192ee that only a reload clears (bead nixos-bc1).
+To test: --dry-run only logs, and --limit-ms 0 makes every check bad.
+"""
+import argparse
+import json
+from math import inf, isfinite
+from pathlib import Path
+import re
+from statistics import median
+import subprocess
+import time
+
+DRIVER = "rtl8192ee"
+DEVICE = "wlp3s0"
+PINGS = 5
+INTERVAL_S = 60
+BAD_CHECKS = 3
+PAUSE_S = 10 * 60
+LONG_PAUSE_S = 60 * 60  # when two reloads did not help, the cause may be the router
+
+
+class Policy:
+    """Decides after each check whether to reload now."""
+
+    def __init__(self, limit_ms):
+        self.limit_ms = limit_ms
+        self.bad = 0
+        self.reloads = 0  # since the last good check
+        self.last_reload = -inf
+
+    def good(self):
+        self.bad = self.reloads = 0
+
+    def step(self, now, delay_ms):
+        if delay_ms <= self.limit_ms:
+            self.good()
+            return False
+        self.bad += 1
+        pause = LONG_PAUSE_S if self.reloads >= 2 else PAUSE_S
+        if self.bad < BAD_CHECKS or now - self.last_reload < pause:
+            return False
+        self.bad = 0
+        self.reloads += 1
+        self.last_reload = now
+        return True
+
+
+def run(*args):
+    """Standard output of a command; a failure is logged, because the watchdog must go on."""
+    try:
+        result = subprocess.run(args, capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        print(f"{' '.join(args)}: timeout")
+        return ""
+    if result.returncode and result.stderr:
+        print(f"{' '.join(args)}: {result.stderr.strip()}")
+    return result.stdout
+
+
+def parse_pings(output):
+    """The delay of each ping in ms; a lost one counts as infinite."""
+    times = [float(ms) for ms in re.findall(r"time=([\d.]+) ms", output)][:PINGS]
+    return times + [inf] * (PINGS - len(times))
+
+
+def ping_router():
+    routes = json.loads(run("ip", "-4", "-json", "route", "show", "default", "dev", DEVICE) or "[]")
+    gateway = next((route["gateway"] for route in routes if "gateway" in route), None)
+    # Without a route Wi-Fi is down, which is as bad as a silent router.
+    return parse_pings(run("ping", "-n", "-c", str(PINGS), "-i", "0.5", "-W", "5", "-I", DEVICE, gateway) if gateway else "")
+
+
+def describe(pings):
+    return f"median {median(pings):.0f} ms, {pings.count(inf)} of {PINGS} lost"
+
+
+def module_options():
+    options = Path(f"/sys/module/{DRIVER}/parameters")
+    return " ".join(f"{name}={(options / name).read_text().strip()}" for name in ("fwlps", "ips", "aspm") if (options / name).exists())
+
+
+def reload_driver():
+    # The unit loads the module once more when it stops, in case it is stopped between these.
+    run("modprobe", "-r", DRIVER)
+    time.sleep(1)
+    run("modprobe", DRIVER)
+    for _ in range(5):
+        # NetworkManager normally reconnects by itself.
+        time.sleep(15)
+        pings = ping_router()
+        if isfinite(median(pings)):
+            break
+        run("nmcli", "--wait", "30", "device", "connect", DEVICE)
+    print(f"after the reload: {describe(pings)}; {module_options()}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--limit-ms", type=float, default=300)
+    args = parser.parse_args()
+    policy = Policy(args.limit_ms)
+    while True:
+        if run("nmcli", "-g", "WIFI", "radio").strip() == "disabled":
+            policy.good()  # switched off on purpose
+        else:
+            pings = ping_router()
+            reload = policy.step(time.monotonic(), median(pings))
+            if reload or policy.bad:
+                print(f"bad check: {describe(pings)}")
+            if reload:
+                print(f"{'dry run, would reload' if args.dry_run else 'reloading'} {DRIVER}; {module_options()}")
+                if not args.dry_run:
+                    reload_driver()
+        time.sleep(INTERVAL_S)
+
+
+if __name__ == "__main__":
+    main()

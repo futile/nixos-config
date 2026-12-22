@@ -120,6 +120,27 @@ in
     # NetworkManager (modules/desktop-niri.nix) handles eno1 and wifi.
   };
 
+  # Reloads the Wi-Fi driver when the router answers slowly; only that clears the fault (nixos-bc1).
+  # `journalctl -u wifi-watchdog` shows how often it happens.
+  systemd.services.wifi-watchdog = {
+    description = "Reload the rtl8192ee Wi-Fi driver when it becomes slow";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "NetworkManager.service" ];
+    path = [
+      pkgs.iproute2
+      pkgs.iputils
+      pkgs.kmod
+      pkgs.networkmanager
+    ];
+    serviceConfig = {
+      ExecStart = "${pkgs.python3}/bin/python3 -u ${../../scripts/wifi-watchdog}";
+      # In case it was stopped between unloading and loading.
+      ExecStopPost = "${pkgs.kmod}/bin/modprobe rtl8192ee";
+      Restart = "on-failure";
+      RestartSec = "30s";
+    };
+  };
+
   time = {
     # Set your time zone.
     timeZone = "Europe/Berlin";
