@@ -22,17 +22,6 @@
       ],
       "url": "path:/nix/store/zrfsqn9i68kwvb6idjdfk5nhdbdcf6xk-source?lastModified=1761236834&narHash=sha256-%2Bpthv6hrL5VLW2UqPdISGuLiUZ6SnAXdd2DdUE%2BfV2Q%3D&rev=d5faa84122bc0a1fd5d378492efce4e289f8eac1"
     },
-    "beads": {
-      "active": true,
-      "attrPath": "legacyPackages.x86_64-linux.beads",
-      "originalUrl": "flake:unstable",
-      "outputs": null,
-      "priority": 5,
-      "storePaths": [
-        "/nix/store/2xk1gw514c9lcynzk8ksnq1b4kyb1psa-beads-1.0.3"
-      ],
-      "url": "path:/nix/store/620xykwgxg0a2hzn1sc48nwxylvyql6a-source?lastModified=1780246643&narHash=sha256-4T1KWX7xWGQMs9hNZ24IOY3aYOi8D6%2B5WtkNRBSttB8%3D&rev=3109eaae18e09d0b8aef23dc2579e7d94b8d4b4e"
-    },
     "claude-code": {
       "active": true,
       "attrPath": "packages.x86_64-linux.claude-code",
