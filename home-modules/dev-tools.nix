@@ -3,6 +3,7 @@
 # see hosts/nixos-work/home.nix. Needs modules/workstation.nix for /etc/kache/config.toml.
 {
   config,
+  osConfig,
   pkgs,
   ...
 }:
@@ -70,7 +71,13 @@ in
   # Started by the session, not by the first build (which would put the daemon in cargo's scope).
   # The compilers it runs are spawned by the kache client and stay in cargo's scope.
   systemd.user.services.kache = {
-    Unit.Description = "kache compiler cache daemon";
+    Unit = {
+      Description = "kache compiler cache daemon";
+      # On a config change the daemon exits cleanly within 15s, and the next build then starts one
+      # in cargo's scope; restart it during the switch instead. Remove once kache starts this unit
+      # itself (kunobi-ninja/kache#2322), as it only recognizes units without unknown keys.
+      X-Restart-Triggers = [ "${osConfig.environment.etc."kache/config.toml".source}" ];
+    };
 
     Service = {
       Type = "simple";
