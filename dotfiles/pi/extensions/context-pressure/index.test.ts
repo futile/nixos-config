@@ -217,7 +217,7 @@ for (const toolName of ["context_fold", "context_summary"]) {
     const session = fakeContext(false, [], 1_000_000);
     await pi.emit("session_start", {}, session.ctx);
     await pi.emit("agent_start", {}, session.ctx);
-    session.setUsage(410_000);
+    session.setUsage(510_000);
     await pi.emit("turn_end", turn, session.ctx);
     assert.equal(pi.sent.at(-1).message.details.kind, "urgent");
     await pi.emit("tool_result", { toolName, details: { ...target, deltaTokens: -260_000 }, isError: false }, session.ctx);
@@ -242,7 +242,7 @@ for (const toolName of ["context_fold", "context_summary"]) {
     const session = fakeContext(false, [], 1_000_000);
     await pi.emit("session_start", {}, session.ctx);
     await pi.emit("agent_start", {}, session.ctx);
-    session.setUsage(410_000);
+    session.setUsage(510_000);
     await pi.emit("turn_end", turn, session.ctx);
     for (const [details, isError, expectedDelta] of [
       [undefined, true, 0],
@@ -539,12 +539,12 @@ test("restored ordinary latches stay quiet while urgent and critical remain pend
   const cases = [
     {
       name: "advisory",
-      percent: 21,
-      tokens: 210_000,
+      percent: 31,
+      tokens: 310_000,
       contextWindow: 1_000_000,
     },
-    { name: "firm", percent: 31, tokens: 310_000, contextWindow: 1_000_000 },
-    { name: "urgent", percent: 41, tokens: 410_000, contextWindow: 1_000_000 },
+    { name: "firm", percent: 41, tokens: 410_000, contextWindow: 1_000_000 },
+    { name: "urgent", percent: 51, tokens: 510_000, contextWindow: 1_000_000 },
     {
       name: "critical",
       percent: 98,
@@ -716,9 +716,9 @@ test("candidate clears below urgent and later urgent is ordinary, not handoff", 
     session.ctx,
   );
   await pi.emit("agent_start", { type: "agent_start" }, session.ctx);
-  session.setUsage(390_000, 39);
+  session.setUsage(490_000, 49);
   await pi.emit("turn_end", turn, session.ctx);
-  session.setUsage(410_000, 41);
+  session.setUsage(510_000, 51);
   await pi.emit("turn_end", turn, session.ctx);
   assert.equal(pi.sent.length, 1);
   assert.doesNotMatch(
@@ -785,7 +785,7 @@ test("model, compaction, and tree resets anchor the next interaction baseline", 
     await pi.emit(eventName, { type: eventName }, session.ctx);
     session.setUsage(60_000);
     await pi.emit("agent_start", { type: "agent_start" }, session.ctx);
-    session.setUsage(240_000);
+    session.setUsage(340_000);
     await pi.emit("turn_end", turn, session.ctx);
     await pi.emit("turn_end", turn, session.ctx);
 
@@ -812,10 +812,10 @@ test("model selection preserves urgent pending while compaction clears it", asyn
       session.ctx,
     );
     await pi.emit("agent_start", { type: "agent_start" }, session.ctx);
-    session.setUsage(410_000, 41);
+    session.setUsage(510_000, 51);
     await pi.emit("turn_end", turn, session.ctx);
     await pi.emit(eventName, { type: eventName }, session.ctx);
-    session.setUsage(350_000, 35);
+    session.setUsage(450_000, 45);
     await pi.emit("turn_end", turn, session.ctx);
     assert.equal(pi.sent.length, expected, eventName);
   }
@@ -831,7 +831,7 @@ test("urgent repeats through unrelated work and clears after productive maintena
     session.ctx,
   );
   await pi.emit("agent_start", { type: "agent_start" }, session.ctx);
-  session.setUsage(410_000, 41);
+  session.setUsage(510_000, 51);
   await pi.emit("turn_end", turn, session.ctx);
   await pi.emit("turn_end", turn, session.ctx);
   assert.equal(pi.sent.length, 2);
