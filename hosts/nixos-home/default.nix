@@ -290,6 +290,8 @@ in
   };
   # The laptop, for `bd` (home.nix); it accepts nothing else over SSH.
   networking.hosts."100.75.20.74" = [ "nixos-work" ];
+  programs.ssh.knownHosts.nixos-work.publicKey =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOKSqjTxhmBkbWg4UV2JnNZ20vYbal5qlImGfxZl5qR5";
   programs.ssh.extraConfig = ''
     Host nixos-work
       ConnectTimeout 5
