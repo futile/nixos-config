@@ -8,6 +8,14 @@
 
 let
   flakeRoot = flake-inputs.self.outPath;
+
+  # Forced command for the SSH key of nixos-home. `serve` starts agents, which have a full shell.
+  serveNixosHome = pkgs.writeShellScript "serve-nixos-home" ''
+    case "$SSH_ORIGINAL_COMMAND" in
+      "pi-mail serve "*) exec ${pkgs.python3}/bin/python3 ${../../bin/pi-mail} serve nixos-home ;;
+      *) exec ${pkgs.python3}/bin/python3 ${../../bin/bd-remote} serve ${pkgs.my-custom-packages.beads}/bin/bd ;;
+    esac
+  '';
 in
 {
   imports =
@@ -425,7 +433,7 @@ in
     }
   ];
 
-  # SSH only over the tailnet, and only for `bd` on nixos-home, which uses the beads databases here.
+  # SSH only over the tailnet, and only for `bd` and `pi-mail` on nixos-home.
   services.openssh = {
     enable = true;
     openFirewall = false;
@@ -437,8 +445,8 @@ in
   };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
   users.users.felix.openssh.authorizedKeys.keys = [
-    # felix@nixos-home; `restrict` and the forced command leave it nothing but bin/bd-remote.
-    ''restrict,from="100.91.48.91",command="${pkgs.python3}/bin/python3 ${../../bin/bd-remote} serve ${pkgs.my-custom-packages.beads}/bin/bd" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBRKtSMSita/h131pBQjVL3jDLaqE3khNx0g3dDrQGIj nixos@home''
+    # felix@nixos-home; `restrict` and the forced command leave it nothing but serveNixosHome.
+    ''restrict,from="100.91.48.91",command="${serveNixosHome}" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBRKtSMSita/h131pBQjVL3jDLaqE3khNx0g3dDrQGIj nixos@home''
   ];
 
   # Open ports in the firewall.

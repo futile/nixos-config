@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Messages between Pi sessions on nixos-work and nixos-home, which can start named agents.
+
+pi-mail open NAME          start the agent if needed and show it in this terminal
+pi-mail send TO@HOST       used by the Pi extension agent-mail; JSON {"from", "text"} on stdin
+pi-mail serve FROM_HOST    receiving side of `send`, over SSH
+
+Design: docs/pi-agent-mail-design.md
+"""
+import fcntl
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+import uuid
+
+HOSTS = {"nixos-work", "nixos-home"}
+STATE = Path.home() / ".local/state/pi-mail"
+AGENTS = Path.home() / ".pi/agent/agents.json"  # {"name": "directory"}, the agents of this machine
+NAME = re.compile(r"[a-z][a-z0-9-]{0,31}")
+UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+LIMIT = 64 * 1024
+HOURLY = 30  # per mailbox: every message is a paid turn, and two agents can answer each other forever
+PICKUP_S = 25  # a cold start of Pi takes 3 to 10 s
+READY_S = 10  # for the SSH connection
+
+
+class Refused(Exception):
+    """The message was not stored."""
+
+
+def agents():
+    try:
+        return json.loads(AGENTS.read_text())
+    except FileNotFoundError:
+        return {}
+
+
+# --- Running an agent ---
+
+
+def is_down(name):
+    """False also while the unit starts or stops: systemd refuses a second start then."""
+    state = subprocess.run(["systemctl", "--user", "is-active", f"pi-{name}"], capture_output=True, text=True)
+    return state.stdout.strip() in ("inactive", "failed", "")
+
+
+def start(name):
+    """Start the agent in a zellij session of its own unit; returns an error text or ''."""
+    zellij = shutil.which("zellij")
+    if not zellij:
+        return "zellij is not installed"
+    args = ["--agent-name", name]
+    session = STATE / name / "session"
+    # Pi writes a session file only after its first reply, so the recorded one can be missing.
+    if session.exists() and Path(session.read_text()).is_file():
+        args += ["--session", session.read_text()]
+    result = subprocess.run(
+        [
+            "systemd-run", "--user", "--quiet", f"--unit=pi-{name}", "--collect",
+            "--property=Type=forking",
+            f"--property=WorkingDirectory={Path(agents()[name]).expanduser()}",
+            # Otherwise zellij restores a saved session, which waits for Enter instead of running Pi.
+            f"--property=ExecStartPre=-{zellij} delete-session pi-{name}",
+            zellij, "attach", "--create-background", f"pi-{name}", "--close-on-exit", "--",
+            # A login shell (fish, hence $argv): the user manager can lack PATH, and the caller's may be
+            # from a dev shell.
+            pwd.getpwuid(os.getuid()).pw_shell, "-lc", "exec direnv exec . pi $argv", "--", *args,
+        ],
+        capture_output=True, text=True,
+    )  # fmt: skip
+    return result.stderr.strip() if result.returncode else ""
+
+
+def open_agent(name):
+    if name not in agents():
+        sys.exit(f"pi-mail: no agent {name!r} on this machine; known: {', '.join(agents()) or 'none'}")
+    if is_down(name) and (error := start(name)) and is_down(name):
+        sys.exit(f"pi-mail: {error}")
+    # Attaching inside zellij would nest the sessions.
+    inside = "ZELLIJ" in os.environ
+    os.execvp("zellij", ["zellij", *(["action", "switch-session"] if inside else ["attach"]), f"pi-{name}"])
+
+
+# --- Receiving ---
+
+
+def has_reader(box):
+    """Whether the Pi process that the extension recorded in `reader` is still alive."""
+    try:
+        pid, started = (box / "reader").read_text().split()
+        # Field 22 is the start time, so a reused PID does not count; the name in field 2 can hold spaces.
+        return Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[19] == started
+    except (OSError, ValueError):
+        return False
+
+
+def parse(line):
+    """A log entry, or None for a line that a power loss cut off."""
+    try:
+        return json.loads(line)
+    except ValueError:
+        return None
+
+
+def store(request, sender_host):
+    """Write the message to the mailbox of its target, once per ID."""
+    try:
+        id, to, sender, text = (request[key] for key in ("id", "to", "from", "text"))
+    except (KeyError, TypeError):
+        raise Refused("malformed request") from None
+    if not all(isinstance(value, str) for value in (id, to, sender, text)) or not text.strip():
+        raise Refused("id, to, from and text must be non-empty strings")
+    # These become path components and the header the model sees.
+    if not UUID.fullmatch(id) or not all(NAME.fullmatch(v) or UUID.fullmatch(v) for v in (to, sender)):
+        raise Refused("invalid message ID or address")
+    box = STATE / to
+    if to not in agents() and not (UUID.fullmatch(to) and (box / "inbox").is_dir()):
+        raise Refused(f"no agent or session {to!r} here; agents: {', '.join(agents()) or 'none'}")
+
+    (box / "inbox").mkdir(mode=0o700, parents=True, exist_ok=True)
+    with open(STATE / "log.jsonl", "a+") as log:
+        fcntl.flock(log, fcntl.LOCK_EX)
+        log.seek(0)
+        # shortcut: reads the whole log, rotate it when it reaches many megabytes
+        entries = list(filter(None, map(parse, log)))
+        if any(entry["id"] == id for entry in entries):
+            return
+        now = time.time()
+        if sum(entry["to"] == to and entry["time"] > now - 3600 for entry in entries) >= HOURLY:
+            raise Refused(f"{to} already got {HOURLY} messages in the last hour")
+        address = f"{sender}@{sender_host}"
+        temporary = box / f".{id}"
+        with open(temporary, "w") as file:
+            json.dump({"id": id, "from": address, "text": text}, file)
+            file.flush()
+            os.fsync(file.fileno())
+        temporary.rename(box / "inbox" / f"{int(now * 1000)}-{id}.json")
+        directory = os.open(box / "inbox", os.O_RDONLY)
+        os.fsync(directory)
+        os.close(directory)
+        log.write(json.dumps({"time": now, "id": id, "from": address, "to": to}) + "\n")
+
+
+def hand_over(id, to):
+    """Wait until Pi took the message, starting the agent if needed; returns (outcome, detail)."""
+    box = STATE / to
+    starts, error = 0, ""
+    deadline = time.monotonic() + PICKUP_S
+    while True:
+        if not list((box / "inbox").glob(f"*-{id}.json")):
+            return "accepted", ""
+        if to not in agents():
+            if not has_reader(box):
+                return "stored", "that session is not open; it gets the message when it is resumed"
+        elif is_down(to):
+            # Twice, because the agent can be quitting while the message arrives.
+            if starts == 2:
+                return "stored", f"the agent does not stay up; try `pi-mail open {to}` there. {error}".strip()
+            error = start(to)
+            starts += 1
+        if time.monotonic() > deadline:
+            return "stored", f"no pickup within {PICKUP_S} s; Pi may wait for input, see `pi-mail open {to}` there"
+        time.sleep(0.2)
+
+
+def receive(request, sender_host):
+    try:
+        store(request, sender_host)
+    except Refused as reason:
+        return "not delivered", str(reason)
+    return hand_over(request["id"], request["to"])
+
+
+def serve(sender_host):
+    if sender_host not in HOSTS:
+        sys.exit(f"pi-mail: unknown host {sender_host!r}")
+    # Tells the sender that a failure before this line cannot have stored anything.
+    print("ready", flush=True)
+    raw = sys.stdin.buffer.read(LIMIT + 1)
+    try:
+        request = json.loads(raw)
+    except ValueError:
+        # Includes a request cut off by a lost connection.
+        request = None
+    print(json.dumps(receive(request, sender_host)), flush=True)
+
+
+# --- Sending ---
+
+
+def send_over_ssh(host, request):
+    """Returns (outcome, detail), or None if the connection was lost after the text was sent."""
+    ssh = subprocess.Popen(
+        ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-o", "ServerAliveInterval=5",
+         host, "pi-mail", "serve", socket.gethostname()],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )  # fmt: skip
+    timer = threading.Timer(READY_S, ssh.kill)
+    timer.start()
+    ready = ssh.stdout.readline() == "ready\n"
+    timer.cancel()
+    try:
+        if not ready:
+            ssh.kill()
+            return "not delivered", f"no answer from {host}. {ssh.communicate()[1].strip()}".strip()
+        out, _ = ssh.communicate(json.dumps(request), timeout=2 * PICKUP_S)
+        return tuple(json.loads(out))
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        ssh.kill()
+        return None
+
+
+def send(target):
+    to, _, host = target.partition("@")
+    message = json.load(sys.stdin)
+    request = {"id": str(uuid.uuid4()), "to": to, "from": message["from"], "text": message["text"]}
+    if host not in HOSTS:
+        result = "not delivered", f"the address must be NAME@HOST with HOST one of {', '.join(sorted(HOSTS))}"
+    elif len(json.dumps(request)) > LIMIT:
+        result = "not delivered", f"the message exceeds {LIMIT} bytes"
+    elif host == socket.gethostname():
+        result = receive(request, host)
+    else:
+        result = send_over_ssh(host, request)
+        if result is None:
+            # The ID makes a second try safe.
+            result = send_over_ssh(host, request)
+            if result is None or result[0] == "not delivered":
+                result = "unknown", f"lost the connection to {host}; the message may have arrived"
+    outcome, detail = result
+    print(f"{target}: {outcome}{': ' + detail if detail else ''}")
+    return outcome not in ("accepted", "stored")
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    match sys.argv[1:]:
+        case ["open", name]:
+            open_agent(name)
+        case ["send", target]:
+            sys.exit(send(target))
+        case ["serve", sender_host]:
+            serve(sender_host)
+        case _:
+            sys.exit(__doc__)

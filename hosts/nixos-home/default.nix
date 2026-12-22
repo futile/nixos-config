@@ -288,7 +288,7 @@ in
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP4BhhFS/pCgbqOEfXgxfsZPFlFcKrPBLOqZFdzmLpDi nixos-work nix builder"
     ];
   };
-  # The laptop, for `bd` (home.nix); it accepts nothing else over SSH.
+  # The laptop, for `bd` (home.nix) and bin/pi-mail; it accepts nothing else over SSH.
   networking.hosts."100.75.20.74" = [ "nixos-work" ];
   programs.ssh.knownHosts.nixos-work.publicKey =
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOKSqjTxhmBkbWg4UV2JnNZ20vYbal5qlImGfxZl5qR5";

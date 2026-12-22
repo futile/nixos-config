@@ -76,6 +76,11 @@ in
       type = lib.types.str;
       description = "Host-specific pi-mcp-adapter configuration source path.";
     };
+
+    agentsJson = lib.mkOption {
+      type = lib.types.str;
+      description = "Source path of the named agents that messages can start on this host (bin/pi-mail).";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -103,6 +108,8 @@ in
         source = config.lib.file.mkOutOfStoreSymlink cfg.mcpAdapterJson;
         force = true;
       };
+
+      ".pi/agent/agents.json".source = config.lib.file.mkOutOfStoreSymlink cfg.agentsJson;
 
       ".pi/agent/extensions/infinite-context".source =
         "${patchedInfiniteContext}/extensions/infinite-context";
@@ -150,6 +157,9 @@ in
       # `cmd` tool: any program with argv, no shell, stdin, required timeout, structured output.
       ".pi/agent/extensions/cmd".source =
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/cmd";
+      # Messages between sessions on both machines; bin/pi-mail starts named agents (agents.json).
+      ".pi/agent/extensions/agent-mail".source =
+        config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/agent-mail";
       ".pi/agent/extensions/codex-fast".source =
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/codex-fast";
       ".pi/agent/extensions/static-working-indicator".source =

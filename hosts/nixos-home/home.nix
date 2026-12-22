@@ -80,6 +80,7 @@ in
           # rust tools: see home-modules/dev-tools.nix
 
           # misc
+          zellij
           # texlive.combined.scheme-full
           # zotero # disable due to CVE-2023-5217 in ‘zotero-6.0.27’
 
@@ -114,6 +115,7 @@ in
     enable = true;
     settingsJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-home/settings.json";
     mcpAdapterJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-home/mcp-adapter.json";
+    agentsJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-home/agents.json";
   };
 
   # Keep the profile where it is (home.stateVersion < 26.05 default). To adopt the XDG path,

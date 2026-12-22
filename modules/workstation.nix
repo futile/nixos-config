@@ -2,6 +2,9 @@
 { pkgs, ... }:
 {
   users.users.felix.extraGroups = [ "wireshark" ];
+  # Keep user services without a login: an agent that bin/pi-mail starts over SSH would otherwise
+  # end with the SSH session.
+  users.users.felix.linger = true;
 
   services.fwupd.enable = true;
 

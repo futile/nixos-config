@@ -80,6 +80,7 @@ in
     enable = true;
     settingsJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-work/settings.json";
     mcpAdapterJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-work/mcp-adapter.json";
+    agentsJson = "${thisFlakePath}/dotfiles/pi/hosts/nixos-work/agents.json";
   };
   # my.serena = {
   #   configYml = "${thisFlakePath}/dotfiles/serena/hosts/nixos-work/serena_config.yml";
