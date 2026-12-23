@@ -41,7 +41,7 @@
   # hardware.nvidia.modesetting.enable = true;
   # alternative (also from that thread/linked somewhere):
   # this one works :)
-  environment.sessionVariables.VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.x86_64.json";
+  environment.sessionVariables.VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
 
   # see https://nixos.wiki/wiki/Nvidia#Modifying_NixOS_Configuration
   # and https://discourse.nixos.org/t/all-nividia-drivers-crash-or-do-not-work/47427/7?u=futile
