@@ -19,8 +19,9 @@ PINGS = 5
 INTERVAL_S = 60
 RECHECK_S = 10  # after a bad check, to end a fault sooner
 BAD_CHECKS = 3
-PAUSE_S = 10 * 60
-LONG_PAUSE_S = 60 * 60  # when two reloads did not help, the cause may be the router
+# Pause after a reload, by the number of reloads since the last good check: short when the last one
+# helped, long when they do not, because then the cause may be the router.
+PAUSES_S = (2 * 60, 10 * 60, 60 * 60)
 
 
 class Policy:
@@ -40,7 +41,7 @@ class Policy:
             self.good()
             return False
         self.bad += 1
-        pause = LONG_PAUSE_S if self.reloads >= 2 else PAUSE_S
+        pause = PAUSES_S[min(self.reloads, 2)]
         if self.bad < BAD_CHECKS or now - self.last_reload < pause:
             return False
         self.bad = 0
@@ -88,6 +89,7 @@ def module_options():
 
 
 def reload_driver():
+    """Returns the delay after the reload."""
     # The unit loads the module once more when it stops, in case it is stopped between these.
     run("modprobe", "-r", DRIVER)
     time.sleep(1)
@@ -100,6 +102,7 @@ def reload_driver():
             break
         run("nmcli", "--wait", "30", "device", "connect", DEVICE)
     print(f"after the reload: {describe(pings)}; {module_options()}")
+    return median(pings)
 
 
 def main():
@@ -118,8 +121,8 @@ def main():
                 print(f"bad check: {describe(pings)}")
             if reload:
                 print(f"{'dry run, would reload' if args.dry_run else 'reloading'} {DRIVER}; {module_options()}")
-                if not args.dry_run:
-                    reload_driver()
+                if not args.dry_run and reload_driver() <= args.limit_ms:
+                    policy.good()
         time.sleep(policy.wait_s())
 
 

@@ -31,8 +31,12 @@ class PolicyTest(unittest.TestCase):
     def test_pauses_ten_minutes_then_an_hour_when_reloads_do_not_help(self):
         self.assertEqual(reloads([inf] * 140), [2, 12, 72, 132])
 
-    def test_a_good_check_ends_the_long_pause_but_not_the_short_one(self):
-        self.assertEqual(reloads([inf] * 13 + [2] + [inf] * 20), [2, 12, 22, 32])
+    def test_pauses_two_minutes_when_the_last_reload_helped(self):
+        self.assertEqual(reloads([inf] * 13 + [2] + [inf] * 20), [2, 12, 16, 26])
+        policy = watchdog.Policy(300)
+        self.assertEqual([policy.step(now, inf) for now in (0, 10, 20)], [False, False, True])
+        policy.good()
+        self.assertEqual([policy.step(now, inf) for now in (60, 70, 80, 139, 140)], [False] * 4 + [True])
 
     def test_checks_again_soon_only_until_the_decision(self):
         policy, waits = watchdog.Policy(300), []
@@ -63,7 +67,7 @@ class ReloadTest(unittest.TestCase):
             mock.patch.object(watchdog.time, "sleep"),
             mock.patch("builtins.print"),
         ):
-            watchdog.reload_driver()
+            self.assertEqual(watchdog.reload_driver(), 2)
         self.assertEqual(calls, [("modprobe", "-r"), ("modprobe", "rtl8192ee"), ("nmcli", "--wait")])
 
 
