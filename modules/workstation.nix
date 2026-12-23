@@ -6,6 +6,11 @@
   # end with the SSH session.
   users.users.felix.linger = true;
 
+  # GDM copies the environment of the running user manager into a new login, also Home Manager's
+  # "already loaded" guard. Without this, ~/bin is missing from PATH after logging out and in.
+  # Empty instead of unset, because fish does not take over an unset from here.
+  environment.extraInit = "export __HM_SESS_VARS_SOURCED=";
+
   services.fwupd.enable = true;
 
   # Records per-cgroup memory, pressure and swap; inspect a freeze with `below replay -t <time>`.
