@@ -14,6 +14,5 @@ nick_password_file = "/home/felix/.config/halloy/abjects-nick-password" # not in
 nick_identify_syntax = "nick-password"
 
 [file_transfer]
-# Without this, accepting a transfer opens a save dialog. That fails silently, because the nixpkgs
-# package lacks libdbus, which the dialog library loads at run time.
+# Without this, accepting a transfer opens a save dialog.
 save_directory = "/home/felix/Downloads"
