@@ -10,3 +10,10 @@ port = 6697
 use_tls = true
 autoconnect = false
 channels = ["#moviegods", "#mg-chat"]
+nick_password_file = "/home/felix/.config/halloy/abjects-nick-password" # not in this repo
+nick_identify_syntax = "nick-password"
+
+[file_transfer]
+# Without this, accepting a transfer opens a save dialog. That fails silently, because the nixpkgs
+# package lacks libdbus, which the dialog library loads at run time.
+save_directory = "/home/felix/Downloads"
