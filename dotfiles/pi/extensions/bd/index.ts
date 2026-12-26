@@ -24,6 +24,7 @@ export default function bd(pi: ExtensionAPI): void {
   pi.registerTool({
     name: "bd",
     label: "bd",
+    executionMode: "sequential", // later calls in the same message see its result (see sequential-tools)
     description:
       "Run the beads issue tracker CLI `bd` with an argv array, without a shell. Each array element is " +
       "one argument passed verbatim, so note, description and title text may contain backticks, $, " +

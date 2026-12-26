@@ -136,6 +136,7 @@ in
           "${config.home.homeDirectory}/.pi/agent/extensions/bash-async"
           "${config.home.homeDirectory}/.pi/agent/extensions/bd"
           "${config.home.homeDirectory}/.pi/agent/extensions/cmd"
+          "${config.home.homeDirectory}/.pi/agent/extensions/sequential-tools"
           "${config.home.homeDirectory}/.pi/agent/packages/pi-codex-image-gen"
           # Children share one ModelRuntime without the main session's extensions; without this
           # their OAuth refresh falls back to pi's built-in one with the empty seeded refresh token (400).
@@ -157,6 +158,9 @@ in
       # `cmd` tool: any program with argv, no shell, stdin, required timeout, structured output.
       ".pi/agent/extensions/cmd".source =
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/cmd";
+      # Workaround for pi#11950: a message with bash, edit or write runs its tool calls in order.
+      ".pi/agent/extensions/sequential-tools".source =
+        config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/sequential-tools";
       # Messages between sessions on both machines; bin/pi-mail starts named agents (agents.json).
       ".pi/agent/extensions/agent-mail".source =
         config.lib.file.mkOutOfStoreSymlink "${thisFlakePath}/dotfiles/pi/extensions/agent-mail";

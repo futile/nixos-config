@@ -101,6 +101,7 @@ export default function cmd(pi: ExtensionAPI): void {
   pi.registerTool({
     name: "cmd",
     label: "cmd",
+    executionMode: "sequential", // later calls in the same message see its result (see sequential-tools)
     description:
       "Run one program with an argv array, without a shell. Each array element is one argument passed " +
       "verbatim, so text may contain backticks, $, quotes and newlines. No pipes, redirects, globs, " +
