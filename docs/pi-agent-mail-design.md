@@ -78,7 +78,7 @@ start it.
 |---|---|
 | `pi-mail send NAME@HOST` | Called by the extension. Text and sender come as JSON on stdin. Creates the message ID. |
 | `pi-mail serve FROM_HOST` | Receiving side. Reads one JSON message on stdin and prints one JSON result. |
-| `pi-mail open NAME` | For the user. Starts the agent if needed, then runs `zellij attach pi-NAME`, or `zellij action switch-session` inside zellij. From nixos-work: `ssh -t nixos-home pi-mail open NAME`. The other direction needs a wider SSH key. |
+| `pi-mail open NAME` | For the user. Starts the agent if needed and waits for an old unit that is still stopping, then runs `zellij attach pi-NAME`, or `zellij action switch-session` inside zellij. From nixos-work: `ssh -t nixos-home pi-mail open NAME`. The other direction needs a wider SSH key. |
 
 State is in `~/.local/state/pi-mail/<name or session id>/`, mode 0700:
 

@@ -30,6 +30,7 @@ LIMIT = 64 * 1024
 HOURLY = 30  # per mailbox: every message is a paid turn, and two agents can answer each other forever
 PICKUP_S = 25  # a cold start of Pi takes 3 to 10 s
 READY_S = 10  # for the SSH connection
+STOP_S = 20  # an agent that quits takes its background jobs with it
 
 
 class Refused(Exception):
@@ -50,6 +51,12 @@ def is_down(name):
     """False also while the unit starts or stops: systemd refuses a second start then."""
     state = subprocess.run(["systemctl", "--user", "is-active", f"pi-{name}"], capture_output=True, text=True)
     return state.stdout.strip() in ("inactive", "failed", "")
+
+
+def is_live(name):
+    """Whether the zellij session runs; an ended one stays listed because zellij can restore it."""
+    result = subprocess.run(["zellij", "list-sessions", "--no-formatting"], capture_output=True, text=True)
+    return any(line.split()[0] == f"pi-{name}" and "(EXITED" not in line for line in result.stdout.splitlines() if line)
 
 
 def start(name):
@@ -85,8 +92,19 @@ def start(name):
 def open_agent(name):
     if name not in agents():
         sys.exit(f"pi-mail: no agent {name!r} on this machine; known: {', '.join(agents()) or 'none'}")
-    if is_down(name) and (error := start(name)) and is_down(name):
-        sys.exit(f"pi-mail: {error}")
+    # Right after an agent quit, its unit can still be stopping. Attaching then would make zellij restore
+    # its saved session, which runs Pi outside the unit.
+    started, deadline = False, time.monotonic() + STOP_S
+    while not is_live(name):
+        if is_down(name):
+            if started:
+                sys.exit(f"pi-mail: {name} does not stay up, see `journalctl --user -u pi-{name}`")
+            if (error := start(name)) and is_down(name):
+                sys.exit(f"pi-mail: {error}")
+            started = True
+        elif time.monotonic() > deadline:
+            sys.exit(f"pi-mail: pi-{name}.service is still stopping, try again")
+        time.sleep(0.1)
     # Attaching inside zellij would nest the sessions.
     inside = "ZELLIJ" in os.environ
     os.execvp("zellij", ["zellij", *(["action", "switch-session"] if inside else ["attach"]), f"pi-{name}"])

@@ -44,6 +44,7 @@ class PiMailTest(unittest.TestCase):
 
     def run_mail(self, *args, stdin):
         env = {**os.environ, "HOME": str(self.home), "PATH": f"{self.home}/bin:{os.environ['PATH']}"}
+        env.pop("ZELLIJ", None)  # inside zellij, `open` switches the session instead of attaching
         return subprocess.run(
             [sys.executable, SCRIPT, *args], input=stdin, env=env, text=True, capture_output=True, timeout=40
         )
@@ -89,6 +90,24 @@ class PiMailTest(unittest.TestCase):
     def test_agent_that_quits_while_the_message_arrives_is_started_again(self):
         self.starts(f"[ -e {self.home}/again ] && {{ touch {self.unit}; {self.pi_takes_mail}; }}; touch {self.home}/again")
         self.assertEqual(self.send(f"helper@{HOST}"), f"helper@{HOST}: accepted")
+
+    def test_open_waits_for_the_old_unit_to_stop(self):
+        live = self.home / "live"
+        self.script("zellij", f"""case $1 in
+            list-sessions) [ -e {live} ] && echo 'pi-helper [Created 1s ago]' ||
+                echo 'pi-helper [Created 1h ago] (EXITED - attach to resurrect)';;
+            attach) [ -e {live} ] && echo "attached $2" || echo restored;;
+        esac""")
+        self.starts(f"touch {self.unit} {live}")
+        self.unit.touch()
+        stopping = subprocess.Popen(["sh", "-c", f"sleep 1; rm {self.unit}"])
+        self.assertEqual(self.run_mail("open", "helper", stdin="").stdout.strip(), "attached pi-helper")
+        stopping.wait()
+        self.assertTrue((self.home / "started").exists())
+
+    def test_open_reports_an_agent_that_does_not_stay_up(self):
+        self.starts("exit 0")
+        self.assertIn("does not stay up", self.run_mail("open", "helper", stdin="").stderr)
 
     def test_agent_that_does_not_start_keeps_the_message(self):
         self.starts("echo no such directory >&2; exit 1")
