@@ -53,9 +53,9 @@
     # Hourly, keep the 2 newest builds of each test binary, program and example in live
     # targets; does not need access times, unlike the unused-unit cleanup.
     auto_clean_superseded_executables = 2
-    # Hermetic targets symlink OUT_DIR into ~/.cache/kache/out-dirs/v2/: `cargo clean`
-    # before building one without kache (KACHE_DISABLED=1 or RUSTC_WRAPPER=sccache).
-    build_script_hermetic = true
+    # Hermetic runs make kache compile serde and thiserror uncached. Their output then names the
+    # checkout, so every other checkout and profile compiles all that depends on them (Bevy) again.
+    build_script_hermetic = false
     # Absolute path: also works where PATH lacks sccache.
     fallback = "${pkgs.sccache}/bin/sccache"
   '';
