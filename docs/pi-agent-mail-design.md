@@ -122,6 +122,7 @@ from that checked part and `FROM_HOST`.
 ```sh
 systemd-run --user --unit=pi-NAME --collect -p Type=forking \
   -p WorkingDirectory=DIR \
+  --setenv=PI_IMAGE_PROTOCOL=kitty --setenv=COLORTERM=truecolor \
   -p "ExecStartPre=-ZELLIJ delete-session pi-NAME" \
   ZELLIJ attach --create-background pi-NAME --close-on-exit -- \
   fish -lc 'exec direnv exec . pi $argv' -- --agent-name NAME [--session FILE]
@@ -131,6 +132,9 @@ systemd-run --user --unit=pi-NAME --collect -p Type=forking \
   zellij saves a session, and later restores it instead of running the new command. The
   unit is then active, but the pane waits for Enter and Pi never starts. With this line
   the new command runs *(both tested)*. It does not delete a live session.
+- `--setenv`: Pi guesses image and colour support from the environment of the terminal,
+  which a background session does not have. Without `PI_IMAGE_PROTOCOL` Pi shows no
+  inline images *(tested)*. Both values are wrong for a terminal without that support.
 - The login shell sets `PATH` and the session variables. The user manager may lack them,
   and those of the sender can come from the dev shell of another project.
 - `--session FILE` is used only if `session` names an existing file. Pi saves a

@@ -67,6 +67,9 @@ def start(name):
             "systemd-run", "--user", "--quiet", f"--unit=pi-{name}", "--collect",
             "--property=Type=forking",
             f"--property=WorkingDirectory={Path(agents()[name]).expanduser()}",
+            # Pi guesses these from the terminal's environment, which a background session lacks. Wrong
+            # when attaching from a terminal without truecolor or kitty images.
+            "--setenv=PI_IMAGE_PROTOCOL=kitty", "--setenv=COLORTERM=truecolor",
             # Otherwise zellij restores a saved session, which waits for Enter instead of running Pi.
             f"--property=ExecStartPre=-{zellij} delete-session pi-{name}",
             zellij, "attach", "--create-background", f"pi-{name}", "--close-on-exit", "--",

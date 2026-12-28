@@ -72,6 +72,7 @@ class PiMailTest(unittest.TestCase):
         started = (self.home / "started").read_text().splitlines()
         self.assertIn(f"--property=WorkingDirectory={self.home}/project", started)
         self.assertIn(f"--property=ExecStartPre=-{self.home}/bin/zellij delete-session pi-helper", started)
+        self.assertIn("--setenv=PI_IMAGE_PROTOCOL=kitty", started)
         self.assertEqual(started[-2:], ["--agent-name", "helper"])
 
     def test_start_continues_the_recorded_session_if_it_was_saved(self):
