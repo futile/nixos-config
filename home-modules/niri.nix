@@ -56,7 +56,13 @@ in
 
         # wallpaper stuff
         mpvpaper
-        waypaper
+        # 2.8 still calls itself 2.7, which nixpkgs now rejects. Back to plain `waypaper` once
+        # nixos-unstable includes https://github.com/NixOS/nixpkgs/pull/607469
+        (waypaper.overridePythonAttrs {
+          postPatch = ''
+            substituteInPlace waypaper/__main__.py --replace-fail '"2.7"' '"2.8"'
+          '';
+        })
 
         # `blueman` installed through `services.blueman.enable`
       ]

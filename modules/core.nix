@@ -115,6 +115,15 @@ in
       # `pkgs.nix-alien`; its flake's own package output imports a second nixpkgs (~2s eval).
       flake-inputs.nix-alien.overlays.default
       flake-inputs.lumine-capture.overlays.default # `pkgs.lumine-capture`
+      # nix-alien needs icontract, whose tests need `deal`, which does not build with flit-core 4.
+      # Remove once nixos-unstable includes https://github.com/NixOS/nixpkgs/pull/609096
+      (_final: prev: {
+        pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+          (_pyfinal: pyprev: {
+            icontract = pyprev.icontract.overridePythonAttrs { doCheck = false; };
+          })
+        ];
+      })
       # flake-inputs.emacs-overlay.overlay
     ];
 
