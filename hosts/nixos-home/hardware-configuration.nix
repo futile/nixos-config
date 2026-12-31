@@ -115,7 +115,7 @@
 
   hardware.cpu.intel.updateMicrocode = true;
 
-  # for rtl8192ee (wifi) firmware
+  # for the firmware of the USB Wi-Fi stick (mt7921u, mediatek/WIFI_*_MT7961_*)
   hardware.enableRedistributableFirmware = true;
 
   # for Monitor-KVM stuff, let's hope 🙏
